@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>咱家 3D 布局与卫生优化方案</title>
+  <title>龙威花园 3D 大挪动改造方案</title>
   <style>
     :root {
       --bg: #f5f5f7; --card: #ffffff; --border: rgba(0, 0, 0, 0.09);
@@ -38,7 +38,7 @@
     .views::-webkit-scrollbar { display: none; }
     .view-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px; white-space: nowrap; cursor: pointer; }
     .view-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
-    .viewport { position: relative; width: 100%; height: clamp(350px, 55vh, 540px); background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 14px rgba(0,0,0,0.04); }
+    .viewport { position: relative; width: 100%; height: clamp(360px, 56vh, 540px); background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 14px rgba(0,0,0,0.04); }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
     canvas:active { cursor: grabbing; }
     .hud-legend { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--glass-bg); border: 1px solid var(--border); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: none; }
@@ -54,7 +54,6 @@
     .card:hover { border-color: var(--accent); }
     .card-h { font-size: 13px; font-weight: 650; margin: 0 0 4px 0; }
     .card-p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
-    /* WeChat-friendly export modal */
     .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal.open { display: flex; }
     .modal-box { max-width: 780px; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -70,24 +69,24 @@
 <body>
   <div class="app">
     <div class="header">
-      <h1 class="title">咱家 3D 布局与卫生优化方案（带娃顺手版）</h1>
-      <span class="subtitle">单指拖拽 360° 旋转 · 双指缩放 · 点「存对比图」可长按转发微信</span>
+      <h1 class="title">龙威花园 3D 精准大挪动方案（保留木沙发）</h1>
+      <span class="subtitle">已按视频实测纠偏主卧床/餐桌/次卧朝向 · 点「现状/大挪动后」看动态变身</span>
     </div>
 
     <div class="controls">
       <div class="left-ctrl">
         <div class="seg">
           <button id="btn-before">现状</button>
-          <button id="btn-after" class="active">优化后</button>
+          <button id="btn-after" class="active">大挪动后</button>
         </div>
         <button id="btn-path" class="pill-btn active">动线</button>
       </div>
       <div class="views">
         <button data-view="all" class="view-btn active">全屋</button>
-        <button data-view="kitchen" class="view-btn">餐厨</button>
-        <button data-view="living" class="view-btn">玄关客厅</button>
-        <button data-view="master" class="view-btn">主卧安全</button>
-        <button data-view="rooms" class="view-btn">次卧/卫/书</button>
+        <button data-view="master" class="view-btn">主卧大调</button>
+        <button data-view="bunk" class="view-btn">次卧总仓</button>
+        <button data-view="living" class="view-btn">水吧/客厅</button>
+        <button data-view="kitchen" class="view-btn">餐厨/卫/书</button>
       </div>
     </div>
 
@@ -103,7 +102,7 @@
         <button id="reset-cam" class="hud-btn muted">重置</button>
         <button id="btn-export" class="hud-btn">存对比图</button>
       </div>
-      <div class="hud-hint">拖拽旋转 · 点击标签看详情</div>
+      <div class="hud-hint">拖拽 360° 旋转 · 双指缩放</div>
     </div>
 
     <div class="caption">
@@ -113,31 +112,30 @@
 
     <div class="summary-grid">
       <div class="card" data-jump="master">
-        <div class="card-h">⚠️ 最优先：主卧窗边 + 半夜顺手</div>
-        <p class="card-p">窗边加安全限位；床头留 1 个母婴提篮 + 脚边带盖垃圾桶；折走闲置灰网床。</p>
+        <div class="card-h">🛏️ 大挪动 1：主卧床转 90° 彻底脱窗</div>
+        <p class="card-p">撤白梳妆台/灰网床/开放衣架；床头改靠西墙、离北窗 85cm，大床隔开宝宝与窗户。</p>
       </div>
-      <div class="card" data-jump="kitchen">
-        <div class="card-h">💧 矮下置茶水架（不用抬水）</div>
-        <p class="card-p">冰箱旁矮架底层滑入水桶、上层抽水烧水，餐桌腾空；冰箱侧面加磁吸架。</p>
+      <div class="card" data-jump="bunk">
+        <div class="card-h">🚪 大挪动 2：次卧拆上下床建 2.2m 总仓</div>
+        <p class="card-p">无人常住直接换整墙封闭大衣柜（吞掉主卧衣物+全屋杂物），飘窗全清+配折叠沙发床。</p>
       </div>
       <div class="card" data-jump="living">
-        <div class="card-h">🛋️ 婴儿车玄关折 + 护腰坐墩</div>
-        <p class="card-p">推车折立玄关不带灰进卧室；露营椅换靠墙矮坐墩；高脚餐椅归餐桌旁。</p>
+        <div class="card-h">💧 大挪动 3：东墙 1.2m 一体水吧冲奶台</div>
+        <p class="card-p">保留木沙发、不动紧贴冰箱的餐桌；鞋柜旁建水吧台（底层滑入水桶+上层放水壶炸锅），餐桌全空！</p>
       </div>
-      <div class="card" data-jump="rooms">
-        <div class="card-h">✨ 上铺做缓冲仓 + 全屋离地</div>
-        <p class="card-p">飘窗杂物装白箱放次卧上铺；卫生间台下加防水帘、盆桶挂墙；书房理线离地。</p>
+      <div class="card" data-jump="kitchen">
+        <div class="card-h">✨ 书房唯一化妆间 + 餐厨卫减负</div>
+        <p class="card-p">书房保留电脑+唯一化妆台；婴儿车玄关 3 秒折叠；厨房冰箱加磁吸架、卫生间台下加防水帘。</p>
       </div>
     </div>
   </div>
 
-  <!-- WeChat / Mobile Friendly Image Export Preview Modal -->
   <div id="export-modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-top">
         <span class="modal-tip">长按下方图片可保存或转发微信</span>
         <div class="modal-actions">
-          <a id="modal-dl" class="modal-btn primary" download="咱家布局对比.png">下载原图</a>
+          <a id="modal-dl" class="modal-btn primary" download="龙威花园大挪动对比.png">下载原图</a>
           <button id="modal-close" class="modal-btn">关闭</button>
         </div>
       </div>
@@ -146,17 +144,13 @@
   </div>
 
   <script>
-    // Polyfill CanvasRenderingContext2D.roundRect for older mobile WebViews
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
         const rad = Math.min(typeof r === 'number' ? r : (r[0] || 0), w / 2, h / 2);
         this.moveTo(x + rad, y);
-        this.arcTo(x + w, y, x + w, y + h, rad);
-        this.arcTo(x + w, y + h, x, y + h, rad);
-        this.arcTo(x, y + h, x, y, rad);
-        this.arcTo(x, y, x + w, y, rad);
-        this.closePath();
-        return this;
+        this.arcTo(x + w, y, x + w, y + h, rad); this.arcTo(x + w, y + h, x, y + h, rad);
+        this.arcTo(x, y + h, x, y, rad); this.arcTo(x, y, x + w, y, rad);
+        this.closePath(); return this;
       };
     }
 
@@ -169,34 +163,34 @@
       let morph = 1, targetMorph = 1, selectedPinId = null;
 
       const PRESETS = {
-        all:     { yaw: 0.44, pitch: 0.72, zoom: 1.00, tx: 4.7, ty: 3.9, tz: 0.3 },
-        kitchen: { yaw: 0.32, pitch: 0.68, zoom: 2.15, tx: 6.3, ty: 2.1, tz: 0.45 },
-        living:  { yaw: 0.58, pitch: 0.64, zoom: 1.56, tx: 7.7, ty: 4.1, tz: 0.4 },
-        master:  { yaw: -0.52, pitch: 0.66, zoom: 1.95, tx: 1.2, ty: 5.5, tz: 0.45 },
-        rooms:   { yaw: -0.25, pitch: 0.74, zoom: 1.52, tx: 3.3, ty: 4.3, tz: 0.4 }
+        all:     { yaw: 0.42, pitch: 0.72, zoom: 1.00, tx: 4.7, ty: 3.9, tz: 0.3 },
+        master:  { yaw: -0.45, pitch: 0.68, zoom: 1.95, tx: 1.3, ty: 5.5, tz: 0.45 },
+        bunk:    { yaw: -0.18, pitch: 0.70, zoom: 1.95, tx: 4.3, ty: 6.0, tz: 0.45 },
+        living:  { yaw: 0.58, pitch: 0.64, zoom: 1.52, tx: 7.7, ty: 3.8, tz: 0.40 },
+        kitchen: { yaw: 0.24, pitch: 0.70, zoom: 1.55, tx: 4.8, ty: 2.3, tz: 0.45 }
       };
       let cam = { ...PRESETS.all }, targetCam = { ...PRESETS.all };
 
       const VIEW_CAPTIONS = {
         all: {
-          before: { tag: '现状堵点', tone: 'warn', text: '3处散水 + 露营椅/婴儿车/多余婴儿床卡死动线；全屋拖地死角多 + 主卧窗边隐患。' },
-          after:  { tag: '日常顺手版', tone: 'ok', text: '水放矮下置茶水架（不用抬高、重心稳）、婴儿车折放玄关、餐桌腾空、全屋动线一拖到底。' }
-        },
-        kitchen: {
-          before: { tag: '餐厨现状', tone: 'warn', text: '厨房净地仅 1×1.4m 塞不下水桶；烧水壶占满餐桌，地上砂锅挡脚，垃圾桶挡消毒柜。' },
-          after:  { tag: '餐厨正解', tone: 'ok',   text: '冰箱旁矮双层下置茶水架（水放底层滑入+上层抽水烧水），解放餐桌；冰箱侧面加磁吸架，砂锅入柜。' }
-        },
-        living: {
-          before: { tag: '玄关客厅', tone: 'warn', text: '玄关落袋子与扫把；餐椅占通道、露营椅卡客厅中间，灰色拼接垫缝隙藏灰。' },
-          after:  { tag: '玄关客厅', tone: 'ok',   text: '婴儿车 3 秒折叠立玄关（不脏卧室地板）；露营椅换靠墙矮坐墩（陪娃护腰不挡路）；餐椅归餐桌。' }
+          before: { tag: '实测现状', tone: 'warn', text: '主卧床贴北窗+白梳妆台+灰网床挤满；次卧空置上下床+飘窗堆满；东墙堆杂物、餐桌紧挨冰箱无空隙。' },
+          after:  { tag: '三大挪动', tone: 'ok',   text: '①主卧床转90°靠西墙彻底离北窗 ②次卧拆上下床建2.2m封闭储物总仓 ③东墙1.2m建水吧台，保留木沙发与餐桌！' }
         },
         master: {
-          before: { tag: '安全警报', tone: 'danger', text: '大床紧贴窗户宝宝易爬！多出灰网床堵通道，床头杂物混着发夹剪刀，尿不湿放床上。' },
-          after:  { tag: '主卧升级', tone: 'ok',   text: '窗边装安全限位/防护栏；床头留 1 个母婴提篮 + 脚边带盖垃圾桶（半夜随手扔）；折走闲置床。' }
+          before: { tag: '主卧现状', tone: 'danger', text: '床头靠东墙，大床+蓝拼接床并排紧贴北窗（宝宝正扒窗）；西墙开放挂衣架+南墙灰网床+白梳妆台挤满。' },
+          after:  { tag: '主卧大调', tone: 'ok',     text: '撤灰网床、白梳妆台和开放衣架！床头改靠西墙，离北窗 85cm 且大床挡在宝宝与窗之间，旁配母婴篮+带盖垃圾桶。' }
         },
-        rooms: {
-          before: { tag: '三区现状', tone: 'warn', text: '次卧门口停推车带灰进屋、飘窗堆满挡光；书房插排电线裸露；卫生间盆桶落地且台下发潮。' },
-          after:  { tag: '三区清爽', tone: 'ok',   text: '飘窗杂物装纯白带盖箱上移次卧上铺，恢复采光；书房理线槽藏桌底；卫生间盆桶上墙+台下加遮帘。' }
+        bunk: {
+          before: { tag: '次卧现状', tone: 'warn', text: '西墙实木上下床无人常住占去大半空间；门口堵婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子挡采光。' },
+          after:  { tag: '全屋总仓', tone: 'ok',   text: '拆上下床换西墙 2.2m 顶天立地纯白封闭大衣柜，吞掉主卧挂衣+飘窗杂物+换季囤货；右侧配折叠沙发床，飘窗采光全恢复！' }
+        },
+        living: {
+          before: { tag: '东墙客厅', tone: 'warn', text: '鞋柜与木沙发之间塞着餐椅、尿布台和桶装水；客厅露营椅卡死过道，灰色拼接垫接缝藏灰。' },
+          after:  { tag: '水吧+客厅', tone: 'ok',  text: '保留木沙发！撤尿布台后，在鞋柜与沙发间建 1.2m 一体水吧台（底层滑入2桶水、台面放水壶炸锅）；玄关折推车、靠墙放护腰坐墩。' }
+        },
+        kitchen: {
+          before: { tag: '餐厨/卫/书', tone: 'warn', text: '餐桌紧贴冰箱（0cm隙）桌面堆满水壶；厨房3㎡地上放砂锅；书房门口2桶水+电线裸露；卫生间台下敞开潮湿。' },
+          after:  { tag: '彻底减负', tone: 'ok',     text: '水壶移去东墙水吧后餐桌100%清空！冰箱侧加磁吸架、砂锅入地柜；书房作全屋唯一化妆+办公间；卫生间台下加防水帘。' }
         }
       };
 
@@ -240,12 +234,13 @@
         return { x: b.cx + rx * b.scale * persp, y: b.cy - ry * b.scale * persp, depth, persp };
       }
 
+      // Calibrated Floor Plan (深圳龙威花园 ~76㎡ 紧凑三房一厅一卫)
       const ROOMS = [
-        { id: 'master',  name: '主卧',      x0: -0.4, y0: 3.8, x1: 2.6, y1: 7.3, type: 'wood',    lx: 1.95, ly: 5.05 },
-        { id: 'study',   name: '书房',      x0: 0.8,  y0: 1.4, x1: 3.3, y1: 3.8, type: 'wood',    lx: 2.05, ly: 3.25 },
+        { id: 'master',  name: '主卧',      x0: -0.2, y0: 3.8, x1: 2.8, y1: 7.3, type: 'wood',    lx: 2.30, ly: 6.75 },
+        { id: 'study',   name: '书房/化妆', x0: 0.9,  y0: 1.4, x1: 3.3, y1: 3.8, type: 'wood',    lx: 2.15, ly: 3.20 },
         { id: 'bath',    name: '卫生间',    x0: 3.3,  y0: 1.6, x1: 5.0, y1: 3.8, type: 'bath',    lx: 4.42, ly: 3.08 },
-        { id: 'bunk',    name: '次卧',      x0: 2.6,  y0: 4.9, x1: 6.0, y1: 7.3, type: 'wood',    lx: 5.18, ly: 5.75 },
-        { id: 'hall',    name: '过道',      x0: 2.6,  y0: 3.8, x1: 6.0, y1: 4.9, type: 'tile',    lx: 4.10, ly: 4.35 },
+        { id: 'bunk',    name: '次卧总仓',  x0: 2.8,  y0: 4.8, x1: 6.0, y1: 7.3, type: 'wood',    lx: 4.25, ly: 5.40 },
+        { id: 'hall',    name: '过道',      x0: 2.8,  y0: 3.8, x1: 6.0, y1: 4.8, type: 'tile',    lx: 4.25, ly: 4.30 },
         { id: 'dining',  name: '餐厅',      x0: 5.0,  y0: 2.2, x1: 7.8, y1: 3.8, type: 'tile',    lx: 7.12, ly: 3.28 },
         { id: 'fridgeN', name: '',          x0: 5.0,  y0: 1.6, x1: 5.9, y1: 2.2, type: 'tile' },
         { id: 'kitchen', name: '厨房 ~3㎡', x0: 5.9,  y0: 0.0, x1: 7.8, y1: 2.2, type: 'kitchen', lx: 7.18, ly: 1.45 },
@@ -257,42 +252,46 @@
       function getHotspotsFor(isAfter, viewId) {
         return [
           {
-            id: 'water', views: ['all', 'kitchen'], x: 5.26, y: 2.55, z: 1.32,
-            label: isAfter ? '矮下置茶水架' : '水桶散放3处', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '水桶放底层免抬高、重心低防宝宝拉倒；台面放抽水器与烧水壶，餐桌彻底清空！'
-                          : '水桶散在玄关/餐椅/书房门；厨房净地仅 1×1.4m 放不下。'
+            id: 'master_bed', views: ['all', 'master'],
+            x: isAfter ? 0.90 : 1.55, y: isAfter ? 6.95 : 7.15, z: 1.45,
+            label: isAfter ? '床转90°·离窗85cm' : '⚠️ 床紧贴北窗', tone: isAfter ? 'ok' : 'danger',
+            desc: isAfter ? '撤白梳妆台/灰网床/开放衣架，床头改靠西墙！大床挡在宝宝与北窗之间，彻底留出 85cm 安全隔离带+窗锁。'
+                          : '现状床头靠东墙，大床+蓝拼接床并排紧贴北窗（宝宝正扒窗），且被灰网床和梳妆台挤满。'
           },
           {
-            id: 'kitchen_in', views: ['kitchen'], x: 6.95, y: 0.95, z: 1.15,
-            label: isAfter ? '台面空+冰箱磁吸' : '地上砂锅+外卖盒', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '冰箱侧面加磁吸架挂厨房纸，砂锅进地柜分层架，垃圾桶移水槽下，空出切菜区。'
-                          : '厨房地上砂锅和袋子挡脚，外卖盒堆台面，垃圾桶挡开消毒柜。'
+            id: 'bunk_closet', views: ['all', 'bunk'],
+            x: isAfter ? 3.25 : 3.55, y: isAfter ? 6.05 : 6.15, z: 1.62,
+            label: isAfter ? '2.2m 封闭总仓+沙发床' : '空置上下床+飘窗堆满', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '次卧无人常住：拆上下床改 2.2m 封闭纯白大衣柜，收纳主卧衣物与全屋囤货；右侧配折叠沙发床+恢复飘窗采光！'
+                          : '西墙实木上下床无人常住却占满房间，门口停婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子。'
           },
           {
-            id: 'stroller', views: ['all', 'living'],
-            x: isAfter ? 9.30 : 5.36, y: isAfter ? 0.56 : 5.36, z: 1.12,
-            label: isAfter ? '推车玄关3秒折' : '推车带灰进卧室', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '婴儿车折叠立在玄关进门侧，室外灰尘不进木地板卧室，也不堵次卧门。'
-                          : '婴儿车停在次卧门口既堵门，车轮又把室外灰带到卧室木地板。'
+            id: 'water_bar', views: ['all', 'living', 'kitchen'],
+            x: 9.25, y: 3.25, z: 1.32,
+            label: isAfter ? '1.2m 一体水吧冲奶台' : '尿布台/餐椅/水桶堵墙', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '保留木沙发、不动紧贴冰箱的餐桌！利用鞋柜与沙发间 1.2m 墙建水吧台：底层滑入2桶水、上层放抽水器+水壶+炸锅，餐桌全空！'
+                          : '餐桌与冰箱 0cm 紧贴塞不下水架；鞋柜和木沙发之间堆满餐椅、尿布台和桶装水。'
           },
           {
-            id: 'pouf', views: ['living'],
-            x: isAfter ? 6.38 : 7.00, y: isAfter ? 5.78 : 4.10, z: 0.95,
-            label: isAfter ? '护腰矮坐墩' : '露营椅挡通道', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '露营椅换成靠墙矮软坐墩，陪娃不腰疼、一脚推回墙角不挡扫拖。'
-                          : '陪娃坐地上腰疼才放露营椅，但摆在客厅中间卡死了过道。'
+            id: 'dining_free', views: ['kitchen'],
+            x: 5.65, y: 2.98, z: 1.15,
+            label: isAfter ? '餐桌清空+冰箱磁吸' : '餐桌贴冰箱堆满水壶', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '水壶和小家电全移东墙水吧台，餐桌原地不动却 100% 清空；冰箱侧面加磁吸架，厨房地上砂锅入地柜。'
+                          : '餐桌紧贴冰箱，桌面全被烧水壶杂物占满，旁边餐椅还放着水桶；厨房 3㎡ 地上砂锅挡脚。'
           },
           {
-            id: 'window_safe', views: ['all', 'master'], x: -0.25, y: 5.9, z: 1.45,
-            label: isAfter ? '窗边已加防护' : '⚠️ 窗边安全隐患', tone: isAfter ? 'ok' : 'danger',
-            desc: isAfter ? '窗边装安全限位/防护栏；床头留 1 个母婴提篮 + 脚边带盖小垃圾桶，半夜换尿布超顺手。'
-                          : '大床紧贴窗户宝宝正扒窗边，最优先加装窗户安全限位/防护！'
+            id: 'stroller_entry', views: ['living'],
+            x: isAfter ? 9.30 : 5.38, y: isAfter ? 0.56 : 5.25, z: 1.12,
+            label: isAfter ? '推车玄关3秒折' : '推车带灰进次卧', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '清掉进门杂袋与白矮架，婴儿车 3 秒折叠立放玄关侧，室外灰尘不再带进卧室木地板。'
+                          : '婴儿车推到次卧门口既堵门，车轮又把室外泥灰带到木地板上。'
           },
           {
-            id: 'bunk_top', views: ['rooms'], x: 3.70, y: 5.60, z: 1.78,
-            label: isAfter ? '上铺白箱收杂物' : '飘窗堆满挡光', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '飘窗杂物装纯白带盖箱挪到闲置上铺，房间恢复采光；卫生间台下加防水帘。'
-                          : '次卧飘窗堆满晾衣架和袋子挡采光，书房电线裸露，卫生间盆桶落地。'
+            id: 'study_vanity', views: ['kitchen'],
+            x: 1.35, y: 2.55, z: 1.18,
+            label: isAfter ? '唯一化妆+理线办公' : '两张化妆台+水桶堵门', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '主卧白梳妆台撤掉后，书房西墙作全屋唯一化妆台（配防尘盒），东墙电脑桌配桌下理线槽，门口水桶清零。'
+                          : '主卧和书房重复放了两张化妆台；书房门口堆着 2 桶水，电脑桌电线插排裸露。'
           }
         ].filter(p => p.views.includes(viewId));
       }
@@ -349,6 +348,7 @@
         grad.addColorStop(0, pal.bgTop); grad.addColorStop(1, pal.bgBot);
         g.fillStyle = grad; g.fillRect(0, 0, w, h);
 
+        // Pass 1: Floors
         for (const r of ROOMS) {
           const fill = r.type === 'wood' ? pal.woodFloor : r.type === 'kitchen' ? pal.kitchenFloor : r.type === 'bath' ? pal.bathFloor : r.type === 'balcony' ? pal.balconyFloor : pal.tileFloor;
           drawBoxRaw(r.x0, r.y0, -0.14, r.x1, r.y1, 0, fill, { topColor: fill, sideXColor: shadeHex(fill, 0.72), sideYColor: shadeHex(fill, 0.78), stroke: 'rgba(0,0,0,0.08)', lw: 0.5 });
@@ -365,21 +365,28 @@
         if (inv > 0.02) drawBoxRaw(8.02, 4.7, 0.0, 8.62, 6.55, 0.03, '#9ba3ad', { alpha: inv, stroke: 'rgba(60,70,80,0.3)' });
         drawBoxRaw(4.15, 3.9, 0.0, 4.75, 4.35, 0.02, m > 0.5 ? '#c6d6d2' : '#e8a8be', { stroke: 'rgba(0,0,0,0.1)' });
         drawBoxRaw(6.4, 2.25, 0.0, 7.2, 2.65, 0.02, '#e5c1cd', { stroke: 'rgba(0,0,0,0.1)' });
-        drawShadow(8.72, 4.25, 9.52, 6.45); drawShadow(5.14, 2.82, 6.26, 3.68); drawShadow(5.08, 1.68, 5.78, 2.34);
-        drawShadow(-0.30, 5.12, 1.72, 7.12); drawShadow(2.75, 5.05, 4.65, 6.15);
-        if (m > 0.05) drawShadow(5.08, 2.36, 5.48, 2.74, m);
 
+        drawShadow(8.72, 4.15, 9.52, 6.45); // Wooden sofa (KEPT!)
+        drawShadow(5.08, 2.42, 6.18, 3.55); // Dining table (0cm to fridge!)
+        drawShadow(5.08, 1.68, 5.78, 2.38); // Fridge
+        if (m > 0.05) {
+          drawShadow(9.04, 2.68, 9.52, 3.88, m); // 1.2m Water Bar
+          drawShadow(2.88, 4.92, 3.50, 7.12, m); // 2.2m Bunk Room Closed Wardrobe
+          drawShadow(-0.10, 4.05, 1.92, 6.45, m); // Rotated Master Bed
+        }
+
+        // Walkway Flow Overlay
         if (showPaths) {
           g.save();
           g.strokeStyle = m > 0.5 ? pal.ok : pal.warn; g.globalAlpha = 0.52; g.lineWidth = 3.2;
           g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash(m > 0.5 ? [7, 5] : [4, 6]);
           const drawLine = (arr) => { g.beginPath(); arr.forEach((pt, idx) => { const p = P(pt[0], pt[1], 0.03); if (idx===0) g.moveTo(p.x,p.y); else g.lineTo(p.x,p.y); }); g.stroke(); };
-          drawLine([[8.45,0.3],[8.35,3.95],[6.2,4.35],[2.45,4.35],[1.95,4.95]]);
-          drawLine([[8.35,3.95],[8.30,6.65]]); drawLine([[5.35,4.35],[5.35,5.55]]);
+          drawLine([[8.45,0.3],[8.35,4.25],[6.0,4.30],[2.35,4.30],[2.35,6.85],[0.45,6.85]]); // All the way into safe window walkway in Master!
+          drawLine([[8.35,4.25],[8.30,6.65]]); drawLine([[5.35,4.30],[5.35,5.45],[4.15,5.45]]);
           g.setLineDash([]);
           if (inv > 0.25) {
             g.globalAlpha = inv * 0.85; g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-            for (const [bx, by] of [[8.45,2.05],[7.0,4.15],[5.35,5.25],[1.75,4.35]]) {
+            for (const [bx, by] of [[8.50,2.10],[7.0,4.15],[5.38,5.25],[1.60,4.35]]) {
               const p = P(bx, by, 0.05);
               g.fillStyle = pal.warn; g.beginPath(); g.arc(p.x, p.y, 7.5, 0, Math.PI*2); g.fill();
               g.fillStyle = '#fff'; g.fillText('×', p.x, p.y + 0.5);
@@ -388,10 +395,12 @@
           g.restore();
         }
 
+        // Room floor labels
         g.save(); g.font = '600 12px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pal.labelSub;
         for (const r of ROOMS) { if (!r.name) continue; const p = P(r.lx ?? (r.x0+r.x1)*0.5, r.ly ?? (r.y0+r.y1)*0.5, 0.04); g.fillText(r.name, p.x, p.y); }
         g.restore();
 
+        // Pass 2: 3D Volumes
         const items = [];
         const addBox = (layer, x0, y0, z0, x1, y1, z1, color, opts = {}) => { if ((opts.alpha ?? 1) <= 0.02) return; items.push({ kind:'box', layer, d: P((x0+x1)*0.5,(y0+y1)*0.5,(z0+z1)*0.5).depth, x0,y0,z0,x1,y1,z1,color,opts }); };
         const addCyl = (layer, cx, cy, z0, z1, r, color, opts = {}) => { if ((opts.alpha ?? 1) <= 0.02) return; items.push({ kind:'cyl', layer, d: P(cx,cy,(z0+z1)*0.5).depth, cx,cy,z0,z1,r,color,opts }); };
@@ -406,25 +415,35 @@
           }
         };
 
-        addWall(-0.4,7.3,6.0,7.3,0,1); addWall(6.0,7.9,9.6,7.9,0,1,{fullH:0.95,cutH:0.24});
+        // Perimeter & Interior Walls
+        addWall(-0.2,7.3,6.0,7.3,0,1); addWall(6.0,7.9,9.6,7.9,0,1,{fullH:0.95,cutH:0.24});
         addWall(9.6,0.0,9.6,7.9,1,0); addWall(5.9,0.0,8.1,0.0,0,-1); addWall(9.1,0.0,9.6,0.0,0,-1);
-        addWall(0.8,1.4,3.3,1.4,0,-1); addWall(3.3,1.6,5.9,1.6,0,-1);
-        addWall(-0.4,3.8,-0.4,7.3,-1,0); addWall(-0.4,3.8,0.8,3.8,0,-1); addWall(0.8,1.4,0.8,3.8,-1,0);
+        addWall(0.9,1.4,3.3,1.4,0,-1); addWall(3.3,1.6,5.9,1.6,0,-1);
+        addWall(-0.2,3.8,-0.2,7.3,-1,0); addWall(-0.2,3.8,0.9,3.8,0,-1); addWall(0.9,1.4,0.9,3.8,-1,0);
+
         const intH = 1.05;
-        addWall(6.0,4.9,6.0,6.8,0,0,{alwaysHeight:intH}); addWall(2.6,4.9,2.6,7.3,0,0,{alwaysHeight:intH});
-        addWall(2.6,4.9,4.9,4.9,0,0,{alwaysHeight:intH}); addWall(3.3,1.6,3.3,3.8,0,0,{alwaysHeight:intH});
-        addWall(5.0,1.6,5.0,3.8,0,0,{alwaysHeight:intH}); addWall(5.9,0.0,5.9,2.2,0,0,{alwaysHeight:intH});
-        addWall(0.8,3.8,2.5,3.8,0,0,{alwaysHeight:intH}); addWall(3.3,3.8,4.0,3.8,0,0,{alwaysHeight:intH});
+        addWall(6.0,4.8,6.0,6.8,0,0,{alwaysHeight:intH}); // Living white projector wall
+        addWall(2.8,4.8,2.8,7.3,0,0,{alwaysHeight:intH}); // Master / Bunk divider
+        addWall(2.8,4.8,5.0,4.8,0,0,{alwaysHeight:intH}); // Bunk South wall (door 5.0..5.85)
+        addWall(3.3,1.6,3.3,3.8,0,0,{alwaysHeight:intH}); // Study / Bath divider
+        addWall(5.0,1.6,5.0,3.8,0,0,{alwaysHeight:intH}); // Photo-board wall
+        addWall(5.9,0.0,5.9,2.2,0,0,{alwaysHeight:intH}); // Kitchen West wall
+        addWall(0.9,3.8,2.5,3.8,0,0,{alwaysHeight:intH}); // Study North wall (door 2.5..3.2)
+        addWall(3.3,3.8,4.0,3.8,0,0,{alwaysHeight:intH}); // Bath North wall (door 4.0..4.8)
+
+        // Frosted Glass Wall (Kitchen / Entry)
         for (let gy = 0.05; gy < 2.15; gy += 0.72) addBox(2,7.75,gy,0,7.85,Math.min(2.2,gy+0.72),1.48,'#a8ccc0',{topColor:'#c3dfd5',sideXColor:'#9bc0b4',sideYColor:'#a8ccc0',alpha:0.40,stroke:pal.glassStroke,lw:0.9});
         addBox(4,5.95,2.17,0,6.82,2.23,1.42,'#7c4a2d',{alpha:0.35,stroke:'#7c4a2d'});
         addBox(4,6.05,6.77,0,7.55,6.83,1.48,'#2d7a5e',{alpha:0.25,stroke:'#2d7a5e'});
         addBox(4,8.2,6.77,0,9.55,6.83,1.48,'#2d7a5e',{alpha:0.25,stroke:'#2d7a5e'});
-        addBox(2,9.05,0.05,0,9.15,0.92,1.45,'#5e3222');
-        addBox(4,-0.45,5.05,0.62,-0.34,6.75,1.52,'#88c5e8',{alpha:0.36,stroke:m>0.5?'#12a568':'#e5484d',lw:1.5});
-        if (m>0.05) addBox(4,-0.32,5.02,0.52,-0.24,6.78,1.25,'#12a568',{alpha:0.68*m,stroke:'#0c7c4e',lw:1.2});
-        addBox(3,5.06,2.55,0.72,5.10,3.65,1.32,'#8d7f73');
+        addBox(2,9.05,0.05,0,9.15,0.92,1.45,'#5e3222'); // Front door
 
-        // Kitchen
+        // === MASTER BEDROOM NORTH WINDOW (EXACT TO VIDEO 01:02-01:05!) ===
+        addBox(4, 0.35, 7.22, 0.62, 2.25, 7.36, 1.54, '#88c5e8', { alpha: 0.42, stroke: m > 0.5 ? '#12a568' : '#e5484d', lw: 1.6 });
+        if (m > 0.05) addBox(4, 0.35, 7.18, 0.58, 2.25, 7.24, 1.15, '#12a568', { alpha: 0.52 * m, stroke: '#0c7c4e', lw: 1.2 }); // Window lock bar!
+        addBox(3, 5.06, 2.55, 0.72, 5.10, 3.65, 1.32, '#8d7f73'); // Photo board
+
+        // === KITCHEN (~3㎡ L-SHAPE, ORANGE CABINETS) ===
         addBox(2,5.98,0.08,0,6.85,0.68,0.76,'#ef6c19'); addBox(2,6.86,0.08,0,7.72,0.68,0.76,'#b8bec7');
         addBox(2,5.98,0.68,0,6.56,2.08,0.76,'#ef6c19'); addBox(2,5.96,0.06,0.76,7.74,0.70,0.82,'#ece7dc');
         addBox(2,5.96,0.70,0.76,6.58,2.10,0.82,'#ece7dc'); addBox(3,6.08,0.16,0.82,6.62,0.58,0.85,'#9ea7b2');
@@ -435,71 +454,150 @@
         const binX = lerp(7.24,6.42,m); addBox(3,binX-0.12,0.68,0.36,binX+0.12,0.88,0.64,m>0.5?'#12a568':'#7a808a');
         if (m>0.15) addBox(3,6.66,0.16,0.822,7.14,0.64,0.84,'#12a568',{alpha:0.45*m,stroke:'#12a568'});
 
-        // Dining, Fridge & Low 2-Tier Water Tea Cart
-        addBox(2,5.08,1.68,0,5.78,2.34,1.62,'#6c737d');
-        if (m>0.05) addBox(3,5.78,1.82,0.95,5.86,2.24,1.36,'#12a568',{alpha:m});
-        addBox(2,5.14,2.82,0.68,6.26,3.68,0.74,'#d96b6b');
-        addBox(2,5.18,2.86,0,5.26,2.94,0.68,'#9a6838'); addBox(2,6.14,2.86,0,6.22,2.94,0.68,'#9a6838');
-        addBox(2,5.18,3.56,0,5.26,3.64,0.68,'#9a6838'); addBox(2,6.14,3.56,0,6.22,3.64,0.68,'#9a6838');
-        addBox(2,5.60,2.40,0,6.00,2.74,0.44,'#a66f3a'); addBox(2,5.60,2.40,0.44,6.00,2.46,0.84,'#a66f3a');
-        addBox(2,6.32,3.24,0,6.70,3.66,0.44,'#a66f3a'); addBox(2,6.64,3.24,0.44,6.70,3.66,0.84,'#a66f3a');
-        const kX = lerp(5.40,5.26,m), kY = lerp(3.18,2.52,m), kZ = lerp(0.74,0.72,m);
-        addCyl(3,kX,kY,kZ,kZ+0.22,0.09,'#f3efe6'); addBox(3,5.24,3.16,0.74,5.42,3.34,0.84,'#7cb4e8');
-        if (inv>0.02) addBox(3,5.66,2.92,0.74,6.18,3.52,0.88,'#e09f3e',{alpha:inv});
+        // === DINING TABLE (0cm TOUCHING FRIDGE — EXACT TO VIDEO 00:22!) ===
+        addBox(2,5.08,1.68,0,5.78,2.38,1.62,'#6c737d'); // Fridge
+        if (m>0.05) addBox(3,5.78,1.82,0.95,5.86,2.26,1.36,'#12a568',{alpha:m}); // Fridge side magnet rack!
+        addBox(2,5.08,2.42,0.68,6.18,3.55,0.74,'#d96b6b'); // Red gingham dining table touching fridge!
+        addBox(2,5.12,2.46,0,5.20,2.54,0.68,'#9a6838'); addBox(2,6.06,2.46,0,6.14,2.54,0.68,'#9a6838');
+        addBox(2,5.12,3.42,0,5.20,3.50,0.68,'#9a6838'); addBox(2,6.06,3.42,0,6.14,3.50,0.68,'#9a6838');
+        // Chairs (North end + East side)
+        addBox(2,5.32,3.56,0,5.78,3.82,0.44,'#a66f3a'); addBox(2,5.32,3.76,0.44,5.78,3.82,0.84,'#a66f3a');
+        addBox(2,6.22,2.50,0,6.60,2.92,0.44,'#a66f3a'); addBox(2,6.54,2.50,0.44,6.60,2.92,0.84,'#a66f3a');
+        addBox(3,5.20,3.15,0.74,5.38,3.33,0.84,'#7cb4e8'); // Only tissue box left on dining table in After!
+        if (inv>0.02) addBox(3,5.42,2.55,0.74,6.05,3.32,0.88,'#e09f3e',{alpha:inv}); // Clutter on dining table
 
-        if (m>0.05) {
-          addBox(2,5.08,2.36,0,5.48,2.74,0.05,'#12a568',{alpha:m}); addBox(2,5.08,2.36,0.68,5.48,2.74,0.72,'#e8dcc8',{alpha:m,stroke:'#12a568'});
-          addBox(2,5.08,2.36,0,5.12,2.40,0.68,'#0d7a4c',{alpha:m}); addBox(2,5.44,2.36,0,5.48,2.40,0.68,'#0d7a4c',{alpha:m});
-          addBox(2,5.08,2.70,0,5.12,2.74,0.68,'#0d7a4c',{alpha:m}); addBox(2,5.44,2.70,0,5.48,2.74,0.68,'#0d7a4c',{alpha:m});
-          addBox(3,5.34,2.58,0.72,5.42,2.66,0.92,'#12a568',{alpha:m});
+        // === EAST WALL: ENTRY + 1.2m INTEGRATED WATER BAR + WOODEN SOFA (KEPT!) ===
+        addBox(2,9.02,1.52,0,9.52,2.60,0.86,'#7b828c'); // Grey shoe cabinet
+        addBox(4,9.14,1.52,1.25,9.52,2.60,1.62,'#7b828c',{alpha:0.88});
+        if (inv>0.02) {
+          addBox(2,9.05,0.92,0,9.52,1.48,0.72,'#e6e8ec',{alpha:inv}); // Old white small shelf
+          addBox(2,8.65,0.85,0,8.98,1.25,0.35,'#e85d24',{alpha:inv}); // Orange rice bag
+          addBox(2,8.68,0.40,0,8.95,0.72,0.25,'#e5e7eb',{alpha:inv}); // Plastic bags
+          addBox(2,8.70,1.35,0,8.96,1.58,0.82,'#c08497',{alpha:inv}); // Broom
+          addBox(2,8.65,3.45,0,9.45,3.95,0.88,'#eef0f4',{alpha:inv}); // Old changing table (removed!)
         }
+        // NEW 1.2m INTEGRATED WATER BAR & APPLIANCE STATION (X: 9.04..9.52, Y: 2.68..3.88, H: 0.80m!)
+        if (m>0.05) {
+          addBox(2,9.04,2.68,0.00,9.52,3.88,0.05,'#12a568',{alpha:m}); // Bottom floor shelf
+          addBox(2,9.04,2.68,0.76,9.52,3.88,0.80,'#f0e6d2',{alpha:m,stroke:'#12a568'}); // Waist-high counter!
+          addBox(2,9.04,2.68,0.00,9.08,2.72,0.76,'#0d7a4c',{alpha:m}); addBox(2,9.04,3.84,0.00,9.08,3.88,0.76,'#0d7a4c',{alpha:m});
+          addBox(2,9.48,2.68,0.00,9.52,2.72,0.76,'#0d7a4c',{alpha:m}); addBox(2,9.48,3.84,0.00,9.52,3.88,0.76,'#0d7a4c',{alpha:m});
+          // Desktop electric water tap + Air fryer on counter!
+          addBox(3,9.20,2.84,0.80,9.32,2.96,1.02,'#12a568',{alpha:m}); // Electric tap
+          addBox(3,9.12,3.44,0.80,9.46,3.78,1.12,'#e5e7eb',{alpha:m,stroke:'#6b7280'}); // Air fryer relocated from shelf!
+        }
+        // Kettle glides from Dining Table -> East-wall 1.2m Water Bar!
+        addCyl(3, lerp(5.38,9.26,m), lerp(2.85,3.18,m), lerp(0.74,0.80,m), lerp(0.96,1.02,m), 0.09, '#f3efe6');
+
+        // 5L Water Jugs: 2 slide into Water Bar bottom bay (ZERO lifting!), 2 spares neatly in Balcony corner!
         const addJug = (layer, jx, jy, jz, cap = '#12a568') => { addCyl(layer,jx,jy,jz,jz+0.32,0.125,'#67b7e1'); addCyl(layer,jx,jy,jz+0.11,jz+0.19,0.128,'#eef6fb'); addCyl(layer,jx,jy,jz+0.32,jz+0.37,0.04,cap); };
-        addJug(2,lerp(8.55,5.26,m),lerp(2.05,2.55,m),lerp(0,0.05,m),'#12a568');
-        addJug(3,lerp(5.78,9.18,m),lerp(2.58,7.52,m),lerp(0.44,0,m),'#2563eb');
-        addJug(2,lerp(2.85,8.88,m),lerp(3.45,7.52,m),0,'#12a568');
-        addJug(2,lerp(2.52,9.18,m),lerp(3.42,7.18,m),0,'#12a568');
+        addJug(2, lerp(8.58,9.28,m), lerp(2.05,2.95,m), lerp(0.0,0.05,m), '#12a568'); // Entry -> Water Bar bottom 1
+        addJug(2, lerp(6.40,9.28,m), lerp(2.68,3.35,m), lerp(0.44,0.05,m), '#2563eb'); // Dining chair -> Water Bar bottom 2
+        addJug(2, lerp(2.90,9.18,m), lerp(3.45,7.52,m), 0.0, '#12a568'); // Study door -> Balcony
+        addJug(2, lerp(2.58,8.88,m), lerp(3.42,7.52,m), 0.0, '#12a568'); // Study door -> Balcony
 
-        // Entry & Living
-        addBox(2,9.05,0.98,0,9.52,1.55,0.72,'#e6e8ec'); addBox(2,9.02,1.58,0,9.52,2.75,0.86,'#7b828c');
-        addBox(4,9.14,1.58,1.25,9.52,2.75,1.62,'#7b828c',{alpha:0.88});
-        if (inv>0.02) { addBox(2,8.65,0.85,0,8.98,1.25,0.35,'#e85d24',{alpha:inv}); addBox(2,8.68,0.40,0,8.95,0.72,0.25,'#e5e7eb',{alpha:inv}); addBox(2,8.70,1.35,0,8.96,1.58,0.82,'#c08497',{alpha:inv}); }
-        addBox(2,8.72,4.25,0,9.52,6.45,0.42,'#c4905c'); addBox(2,8.76,4.30,0.42,9.38,6.40,0.52,'#ebe5d9'); addBox(2,9.32,4.25,0.42,9.52,6.45,0.92,'#b6846c');
-        const hcX = lerp(8.75,6.52,m), hcY = lerp(3.35,2.98,m);
-        addBox(2,hcX-0.20,hcY-0.20,0,hcX+0.20,hcY+0.20,0.85,'#f0ece1',{stroke:m>0.5?'#12a568':'rgba(0,0,0,0.2)'});
-        if (inv>0.02) { addBox(2,8.65,3.72,0,9.42,4.18,0.88,'#eef0f4',{alpha:inv}); addBox(2,6.65,3.75,0,7.38,4.45,0.78,'#4f6346',{alpha:inv}); addBox(3,6.55,5.20,0.03,7.55,6.10,0.18,'#f4b942',{alpha:inv}); addBox(2,6.08,4.88,0,6.55,5.38,0.52,'#d8c3a5',{alpha:inv}); }
-        if (m>0.05) { addBox(2,6.12,4.88,0,6.58,5.38,0.40,'#12a568',{alpha:m}); addCyl(2,6.38,5.78,0.03,0.34,0.24,'#e0c097',{alpha:m,stroke:'#12a568'}); }
+        // WOODEN SOFA (KEPT IN PLACE — User explicitly keeps wooden sofa!)
+        addBox(2,8.72,4.15,0,9.52,6.45,0.42,'#c4905c');
+        addBox(2,8.76,4.20,0.42,9.38,6.40,0.52,'#ebe5d9');
+        addBox(2,9.32,4.15,0.42,9.52,6.45,0.92,'#b6846c');
+        // High chair -> East side of dining table
+        const hcX = lerp(8.78,6.42,m), hcY = lerp(3.05,3.18,m);
+        addBox(2,hcX-0.19,hcY-0.19,0,hcX+0.19,hcY+0.19,0.85,'#f0ece1',{stroke:m>0.5?'#12a568':'rgba(0,0,0,0.2)'});
+        if (inv>0.02) {
+          addBox(2,6.65,3.75,0,7.38,4.45,0.78,'#4f6346',{alpha:inv}); // Camping chair
+          addBox(3,6.55,5.20,0.03,7.55,6.10,0.18,'#f4b942',{alpha:inv}); // Scattered toys
+          addBox(2,6.08,4.88,0,6.55,5.38,0.52,'#d8c3a5',{alpha:inv});
+        }
+        if (m>0.05) {
+          addBox(2,6.12,4.88,0,6.58,5.38,0.40,'#12a568',{alpha:m}); // Toy basket
+          addCyl(2,6.38,5.78,0.03,0.34,0.24,'#e0c097',{alpha:m,stroke:'#12a568'}); // Low back-support pouf
+        }
 
-        // Bunk Room & Entry Folded Stroller
-        addBox(2,2.75,5.05,0,4.65,6.15,0.42,'#c88b4b'); addBox(2,2.75,5.05,1.05,4.65,6.15,1.28,'#c88b4b');
-        addBox(2,2.82,5.10,0.42,4.58,6.08,0.54,'#e5e7eb'); addBox(2,4.98,6.55,0,5.88,7.18,0.72,'#b97f45'); addBox(2,5.18,6.08,0,5.62,6.50,0.46,'#a56d37');
-        const stX = lerp(5.36,9.30,m), stY = lerp(5.36,0.56,m), stW = lerp(0.32,0.18,m), stD = lerp(0.34,0.22,m);
+        // === BUNK ROOM -> 2.2m CLOSED WARDROBE + FOLDING SOFA BED (BIG MOVE 2!) ===
+        // BEFORE: Bunk bed running NORTH-SOUTH along WEST wall (EXACT to 00:35-00:41!)
+        if (inv>0.02) {
+          addBox(2,2.88,4.95,0,4.08,6.82,0.42,'#c88b4b',{alpha:inv}); // Lower bunk (N-S along West wall!)
+          addBox(2,2.88,4.95,1.05,4.08,6.82,1.28,'#c88b4b',{alpha:inv}); // Upper bunk
+          addBox(2,2.94,5.02,0.42,4.02,6.75,0.54,'#e5e7eb',{alpha:inv}); // Mattress
+          addBox(2,4.85,6.62,0,5.88,7.22,0.72,'#b97f45',{alpha:inv}); // Old NE wooden desk
+          addBox(2,5.05,6.15,0,5.48,6.56,0.46,'#a56d37',{alpha:inv}); // Chair
+          addBox(2,3.60,6.78,0.42,4.82,7.25,1.18,'#374151',{alpha:inv}); // Bay window pile (drying rack & black bags)
+        }
+        // AFTER: 2.2m Full-height Closed White Storage Wardrobe on West wall + Folding Guest Sofa-Bed + Clean Sunlit Bay Window!
+        if (m>0.05) {
+          addBox(2,2.88,4.92,0,3.48,7.12,1.52,'#f4f5f7',{alpha:m,stroke:'#12a568',lw:1.1}); // 2.2m Closed Wardrobe!
+          addBox(2,3.55,6.78,0,5.25,7.25,0.45,'#eae5dc',{alpha:m}); // Clean sunlit bay window!
+          // Compact 1.2m Folding Guest Sofa-Bed on East wall (normally a cozy sofa, unfolds for occasional guests!)
+          addBox(2,5.10,5.55,0,5.88,6.75,0.40,'#94a3b8',{alpha:m,stroke:'#12a568'});
+          addBox(2,5.66,5.55,0.40,5.88,6.75,0.82,'#7c8ea3',{alpha:m});
+        }
+        // Stroller: Bunk doorway -> folded slim at Entry corner!
+        const stX = lerp(5.38,9.30,m), stY = lerp(5.28,0.56,m), stW = lerp(0.32,0.18,m), stD = lerp(0.34,0.22,m);
         addBox(2,stX-stW,stY-stD,0,stX+stW,stY+stD,0.82,'#4b5563',{stroke:m>0.5?'#12a568':'rgba(0,0,0,0.2)'});
-        if (inv>0.02) addBox(2,3.05,6.68,0.42,4.85,7.22,1.15,'#374151',{alpha:inv});
-        else { addBox(2,3.05,6.72,0,4.85,7.22,0.45,'#e8e4dc',{alpha:m}); addBox(3,2.90,5.20,1.28,3.65,5.95,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'}); addBox(3,3.78,5.20,1.28,4.50,5.95,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'}); }
 
-        // Bathroom
-        addBox(2,3.42,2.75,0,3.98,3.48,0.76,'#f1f3f5'); addCyl(3,3.70,3.12,0.76,0.88,0.20,'#ffffff');
-        addCyl(2,4.10,2.02,0,0.44,0.21,'#f8fafc'); addBox(4,3.95,1.66,1.10,4.38,1.88,1.58,'#ffffff');
+        // === BATHROOM ===
+        addBox(2,3.38,2.75,0,3.96,3.48,0.76,'#f1f3f5'); addCyl(3,3.68,3.12,0.76,0.88,0.20,'#ffffff');
+        addCyl(2,4.15,2.00,0,0.44,0.21,'#f8fafc'); addBox(4,3.98,1.66,1.10,4.42,1.88,1.58,'#ffffff');
         if (inv>0.02) addCyl(2,4.58,2.15,0,0.32,0.16,'#d6cfc2',{alpha:inv});
-        else addBox(2,3.44,2.78,0.04,4.00,3.46,0.72,'#dbe7e3',{alpha:0.9*m,stroke:'#12a568'});
+        else addBox(2,3.40,2.78,0.04,3.98,3.46,0.72,'#dbe7e3',{alpha:0.9*m,stroke:'#12a568'});
 
-        // Study
-        addBox(2,1.05,1.55,0,2.15,2.18,0.72,'#d6b485'); addBox(3,1.32,1.68,0.72,1.88,1.80,1.14,'#1f242c');
-        addBox(2,1.38,2.30,0,1.85,2.78,0.88,'#2b303a'); addBox(2,2.55,1.55,0,3.18,2.85,0.76,'#d8c5a3');
-        if (inv>0.02) { addBox(3,2.62,1.75,0.76,3.12,2.72,0.96,'#e58c8a',{alpha:inv}); addBox(2,0.92,2.55,0,1.28,3.35,0.95,'#374151',{alpha:inv}); }
-        else addBox(3,2.66,2.05,0.76,3.06,2.58,0.96,'#e5e7eb',{alpha:m});
+        // === STUDY (EXACT TO VIDEO 00:51-00:55: Vanity on WEST wall, Computer Desk in SE corner!) ===
+        addBox(2,2.12,1.50,0,3.22,2.12,0.72,'#d6b485'); // Computer desk (SE)
+        addBox(3,2.40,1.58,0.72,2.96,1.70,1.14,'#1f242c'); // Monitor
+        addBox(2,2.42,2.24,0,2.90,2.72,0.88,'#2b303a'); // Ergonomic chair
+        addBox(2,0.98,1.62,0,1.56,3.35,0.76,'#d8c5a3'); // West wall Bookcase / Home's ONLY Makeup Vanity!
+        addBox(4,0.98,1.62,1.15,1.35,3.35,1.58,'#d8c5a3',{alpha:0.85}); // Upper bookshelf
+        if (inv>0.02) {
+          addBox(3,1.06,1.80,0.76,1.50,2.95,0.96,'#e58c8a',{alpha:inv}); // Clutter on vanity
+          addBox(2,2.85,2.78,0,3.22,3.55,0.92,'#374151',{alpha:inv}); // Leaning board + cart on East wall
+        } else {
+          addBox(3,1.08,2.05,0.76,1.48,2.65,0.98,'#e5e7eb',{alpha:m,stroke:'#12a568'}); // Neat dustproof makeup box!
+        }
 
-        // Master Bedroom
-        addBox(2,-0.30,5.12,0,1.72,7.12,0.44,'#c7a476'); addBox(2,-0.25,5.18,0.44,1.66,6.95,0.58,'#9dbad4');
-        addBox(2,-0.30,6.98,0.44,1.72,7.16,1.08,'#b58d59'); addBox(3,-0.22,5.12,0.52,1.68,5.18,0.96,'#f8fafc',{alpha:0.82});
-        addBox(2,1.85,6.18,0,2.48,6.95,0.72,'#f5f5f7');
-        if (inv>0.02) { addBox(3,1.92,6.26,0.72,2.42,6.88,0.88,'#e58c8a',{alpha:inv}); addBox(2,1.15,3.92,0,2.15,4.68,0.74,'#6b7280',{alpha:inv}); }
-        else { addBox(3,1.96,6.42,0.72,2.34,6.72,0.90,'#12a568',{alpha:m}); addCyl(2,2.02,5.92,0,0.36,0.13,'#12a568',{alpha:m}); }
-        addBox(2,-0.28,3.92,0,0.95,4.42,1.48,m>0.5?'#eae4d8':'#78716c',{alpha:m>0.5?0.95:0.75});
+        // === MASTER BEDROOM (100% CORRECTED BEFORE + BIG MOVE 1: ROTATED 90° AWAY FROM NORTH WINDOW!) ===
+        // BEFORE (exact to 00:57-01:06): Headboard on EAST wall, big bed pressed right against NORTH WINDOW, blue spliced bed alongside South, white vanity inside door, grey mesh crib on South wall, open clothes rack on West wall!
+        if (inv>0.02) {
+          // Tan headboard on EAST wall (X: 2.60..2.74, Y: 5.55..7.22)
+          addBox(2,2.60,5.55,0.44,2.74,7.22,1.08,'#b58d59',{alpha:inv});
+          // Main Big Bed (pressed against North window Y=7.22!)
+          addBox(2,0.68,5.78,0,2.62,7.22,0.44,'#c7a476',{alpha:inv});
+          addBox(2,0.72,5.82,0.44,2.58,7.18,0.58,'#9ba8b8',{alpha:inv}); // Grey quilt
+          // Spliced Blue Toddler Bed (side-by-side South of big bed!)
+          addBox(2,0.68,4.96,0,2.24,5.76,0.44,'#c7a476',{alpha:inv});
+          addBox(2,0.72,5.00,0.44,2.20,5.72,0.56,'#93c5fd',{alpha:inv}); // Light blue sheet
+          addBox(3,0.68,4.96,0.48,2.24,5.02,0.94,'#f8fafc',{alpha:0.82*inv}); // Oneya front mesh rail
+          addBox(3,0.68,5.74,0.48,2.24,5.80,0.94,'#f8fafc',{alpha:0.82*inv}); // Oneya middle rail
+          // White curved vanity right inside door on East wall!
+          addBox(2,2.26,4.72,0,2.74,5.48,0.72,'#f5f5f7',{alpha:inv});
+          addBox(3,2.30,4.80,0.72,2.70,5.40,0.88,'#e58c8a',{alpha:inv}); // Clutter/hairpins/bottles
+          // Grey mesh travel crib on South wall
+          addBox(2,0.95,3.88,0,1.98,4.58,0.74,'#6b7280',{alpha:inv});
+          // Open hanging clothes rack on West wall (facing foot of beds!)
+          addBox(2,-0.14,4.50,0,0.34,6.35,1.48,'#78716c',{alpha:0.75*inv});
+        }
+        // AFTER (BIG MOVE 1!): Headboard rotated to WEST wall! Big bed at Y: 4.86..6.42 (88cm AWAY from North Window!), Blue Spliced Bed on South inner side Y: 4.08..4.84 (adult bed shields baby from window!), only 1 tidy bedside caddy + lidded diaper bin!
+        if (m>0.05) {
+          // Tan leather headboard along WEST wall (X: -0.12..0.02, Y: 4.86..6.42)
+          addBox(2,-0.12,4.86,0.44,0.02,6.42,1.08,'#b58d59',{alpha:m});
+          // Main Big Bed (88cm away from North window Y=7.3!)
+          addBox(2,0.02,4.86,0,1.94,6.42,0.44,'#c7a476',{alpha:m});
+          addBox(2,0.06,4.90,0.44,1.90,6.38,0.58,'#9dbad4',{alpha:m});
+          // Spliced Blue Toddler Bed on SOUTH inner side (shielded from window!)
+          addBox(2,0.02,4.08,0,1.62,4.84,0.44,'#c7a476',{alpha:m});
+          addBox(2,0.06,4.12,0.44,1.58,4.80,0.56,'#93c5fd',{alpha:m});
+          addBox(3,0.02,4.08,0.48,1.62,4.14,0.94,'#f8fafc',{alpha:0.85*m,stroke:'#12a568'});
+          // Neat single small nightstand + baby caddy + lidded mini diaper bin right at reach!
+          addBox(2,0.02,6.52,0,0.52,6.98,0.58,'#f5f5f7',{alpha:m});
+          addBox(3,0.10,6.60,0.58,0.44,6.90,0.76,'#12a568',{alpha:m}); // Baby caddy
+          addCyl(2,1.82,4.28,0,0.36,0.13,'#12a568',{alpha:m});        // Lidded mini diaper bin!
+          // Safe green highlight strip on the 85cm window buffer walkway!
+          addBox(1,0.58,6.52,0.01,2.25,7.18,0.03,'#12a568',{alpha:0.22*m,stroke:'#12a568'});
+        }
 
         items.sort((a,b) => (a.layer - b.layer) || (b.d - a.d));
         for (const it of items) { if (it.kind==='box') drawBoxRaw(it.x0,it.y0,it.z0,it.x1,it.y1,it.z1,it.color,it.opts); else drawCylRaw(it.cx,it.cy,it.z0,it.z1,it.r,it.color,it.opts); }
 
+        // Relocation Arcs
         if (m>0.2) {
           const a = (m-0.2)/0.8*0.72;
           const arc = (x0,y0,z0,x1,y1,z1,col) => {
@@ -507,10 +605,16 @@
             for (let i=0; i<=18; i++) { const t=i/18, p=P(lerp(x0,x1,t),lerp(y0,y1,t),lerp(z0,z1,t)+Math.sin(t*Math.PI)*0.85); if(i===0) g.moveTo(p.x,p.y); else g.lineTo(p.x,p.y); }
             g.stroke(); g.setLineDash([]); const end=P(x1,y1,z1); g.fillStyle=col; g.beginPath(); g.arc(end.x,end.y,3,0,Math.PI*2); g.fill(); g.restore();
           };
-          if (viewId==='all'||viewId==='kitchen') arc(8.55,2.05,0.35,5.26,2.55,0.45,pal.ok);
-          if (viewId==='all'||viewId==='living') { arc(8.75,3.35,0.55,6.52,2.98,0.55,pal.accent); arc(5.36,5.36,0.45,9.30,0.56,0.45,pal.ok); }
+          if (viewId==='all'||viewId==='living'||viewId==='kitchen') {
+            arc(5.38,2.85,0.85,9.26,3.18,0.95,pal.ok);     // Kettle -> East 1.2m Water Bar
+            arc(8.78,3.05,0.55,6.42,3.18,0.55,pal.accent); // High chair -> Dining East
+          }
+          if (viewId==='all'||viewId==='master'||viewId==='bunk') {
+            arc(0.10,5.40,1.05,3.18,6.00,1.15,pal.accent); // Master open clothes -> Bunk room 2.2m closed wardrobe!
+          }
         }
 
+        // Pins
         const pinList = [], pins = getHotspotsFor(m > 0.5, viewId), pulse = performance.now() * 0.004;
         for (const pin of pins) {
           const p = P(pin.x, pin.y, pin.z), base = P(pin.x, pin.y, Math.max(0.2, pin.z-0.52)), acc = pin.tone==='ok' ? pal.ok : pal.warn;
@@ -542,23 +646,23 @@
         const off = document.createElement('canvas'); off.width = expW; off.height = expH;
         const g = off.getContext('2d'), pal = getPalette(true);
         g.fillStyle = '#ffffff'; g.fillRect(0, 0, expW, expH);
-        const viewNames = { all: '全屋总览', kitchen: '餐厨区', living: '玄关与客厅', master: '主卧安全', rooms: '次卧 / 卫浴 / 书房' };
+        const viewNames = { all: '全屋总览', master: '主卧大调', bunk: '次卧总仓', living: '水吧与客厅', kitchen: '餐厨/卫/书' };
         g.fillStyle = '#1d1d1f'; g.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-        g.fillText(`咱家 3D 布局与卫生优化对比 · ${viewNames[currentView]}`, pad, 42);
+        g.fillText(`龙威花园 3D 大挪动对比 · ${viewNames[currentView]}`, pad, 42);
         g.fillStyle = '#6e6e73'; g.font = '500 14px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'right';
-        g.fillText('左：现状痛点  |  右：带娃顺手优化后', expW - pad, 42); g.textAlign = 'left';
+        g.fillText('左：实测现状  |  右：大挪动优化（保留木沙发）', expW - pad, 42); g.textAlign = 'left';
 
         const drawPane = (ox, mVal, title, badgeCol) => {
           const tmp = document.createElement('canvas'); tmp.width = paneW; tmp.height = paneH;
           renderSceneTo(tmp.getContext('2d'), paneW, paneH, cam, mVal, pal, currentView, false);
           g.save(); g.beginPath(); g.roundRect(ox, headerH, paneW, paneH, 16); g.clip(); g.drawImage(tmp, ox, headerH); g.restore();
           g.strokeStyle = 'rgba(0,0,0,0.10)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(ox, headerH, paneW, paneH, 16); g.stroke();
-          g.fillStyle = badgeCol; g.beginPath(); g.roundRect(ox+14, headerH+14, 114, 30, 15); g.fill();
+          g.fillStyle = badgeCol; g.beginPath(); g.roundRect(ox+14, headerH+14, 122, 30, 15); g.fill();
           g.fillStyle = '#fff'; g.font = '600 14px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(title, ox+71, headerH+29); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+          g.fillText(title, ox+75, headerH+29); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         };
         drawPane(pad, 0, '改造前 · 现状', '#e5484d');
-        drawPane(pad + paneW + gap, 1, '改造后 · 优化', '#12a568');
+        drawPane(pad + paneW + gap, 1, '大挪动 · 方案', '#12a568');
 
         const info = VIEW_CAPTIONS[currentView].after;
         g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(pad, expH - footerH - 4, expW - pad*2, 42, 10); g.fill();
@@ -566,9 +670,7 @@
         g.fillStyle = '#1d1d1f'; g.font = '500 14px -apple-system, "PingFang SC", sans-serif'; g.fillText(info.text, pad + 118, expH - 20);
 
         const dataUrl = off.toDataURL('image/png');
-        modalImg.src = dataUrl;
-        modalDl.href = dataUrl;
-        modalDl.download = `咱家布局对比_${viewNames[currentView]}.png`;
+        modalImg.src = dataUrl; modalDl.href = dataUrl; modalDl.download = `龙威花园大挪动_${viewNames[currentView]}.png`;
         modal.classList.add('open');
       }
 
@@ -603,7 +705,7 @@
         btnPath.classList.toggle('active', showPaths);
         for (const b of viewBtns) b.classList.toggle('active', b.dataset.view === currentView);
         legendDot.style.background = isAfter ? 'var(--ok)' : 'var(--warn)';
-        legendText.textContent = isAfter ? '优化后 · 绿线为畅通扫拖动线' : '现状 · 红叉为堵点与隐患';
+        legendText.textContent = isAfter ? '大挪动后 · 绿线为畅通扫拖动线' : '实测现状 · 红叉为堵点与隐患';
         const activePin = getHotspotsFor(isAfter, currentView).find(p => p.id === selectedPinId);
         const info = activePin ? { tag: activePin.label, text: activePin.desc, tone: activePin.tone } : VIEW_CAPTIONS[currentView][mode];
         captionBadge.textContent = info.tag;
