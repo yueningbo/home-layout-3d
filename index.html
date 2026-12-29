@@ -116,8 +116,8 @@
         <p class="card-p">撤白梳妆台/灰网床/开放衣架；床头改靠西墙、离北窗 85cm，大床隔开宝宝与窗户。</p>
       </div>
       <div class="card" data-jump="bunk">
-        <div class="card-h">🚪 大挪动 2：次卧拆上下床建 2.2m 总仓</div>
-        <p class="card-p">无人常住直接换整墙封闭大衣柜（吞掉主卧衣物+全屋杂物），飘窗全清+配折叠沙发床。</p>
+        <div class="card-h">🚪 大挪动 2：上下铺不动，改上铺箱 + 东墙衣柜</div>
+        <p class="card-p">上下铺原位保留（下铺随时睡人，上铺排 3 个纯白大箱收杂物）；东墙撤小桌换 1.4m 封闭衣柜，飘窗全清！</p>
       </div>
       <div class="card" data-jump="living">
         <div class="card-h">💧 大挪动 3：东墙 1.2m 一体水吧冲奶台</div>
@@ -173,16 +173,16 @@
 
       const VIEW_CAPTIONS = {
         all: {
-          before: { tag: '实测现状', tone: 'warn', text: '主卧床贴北窗+白梳妆台+灰网床挤满；次卧空置上下床+飘窗堆满；东墙堆杂物、餐桌紧挨冰箱无空隙。' },
-          after:  { tag: '三大挪动', tone: 'ok',   text: '①主卧床转90°靠西墙彻底离北窗 ②次卧拆上下床建2.2m封闭储物总仓 ③东墙1.2m建水吧台，保留木沙发与餐桌！' }
+          before: { tag: '实测现状', tone: 'warn', text: '主卧床贴北窗+白梳妆台+灰网床挤满；次卧上下铺飘窗堆满；东墙堆杂物、餐桌紧挨冰箱无空隙。' },
+          after:  { tag: '三大挪动', tone: 'ok',   text: '①主卧床转90°靠西墙离北窗85cm ②次卧上下铺不动，上铺白箱+东墙1.4m衣柜 ③东墙1.2m水吧台，保留木沙发！' }
         },
         master: {
           before: { tag: '主卧现状', tone: 'danger', text: '床头靠东墙，大床+蓝拼接床并排紧贴北窗（宝宝正扒窗）；西墙开放挂衣架+南墙灰网床+白梳妆台挤满。' },
-          after:  { tag: '主卧大调', tone: 'ok',     text: '撤灰网床、白梳妆台和开放衣架！床头改靠西墙，离北窗 85cm 且大床挡在宝宝与窗之间，旁配母婴篮+带盖垃圾桶。' }
+          after:  { tag: '主卧大调', tone: 'ok',     text: '撤灰网床、白梳妆台和开放衣架（挂衣移次卧东墙衣柜）！床头改靠西墙，离北窗 85cm 且大床隔开宝宝与窗。' }
         },
         bunk: {
-          before: { tag: '次卧现状', tone: 'warn', text: '西墙实木上下床无人常住占去大半空间；门口堵婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子挡采光。' },
-          after:  { tag: '全屋总仓', tone: 'ok',   text: '拆上下床换西墙 2.2m 顶天立地纯白封闭大衣柜，吞掉主卧挂衣+飘窗杂物+换季囤货；右侧配折叠沙发床，飘窗采光全恢复！' }
+          before: { tag: '次卧现状', tone: 'warn', text: '西墙实木上下铺保留不动；现状门口堵婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子挡采光。' },
+          after:  { tag: '上铺+东墙柜', tone: 'ok', text: '上下铺原地不动！上铺码 3 个纯白带盖大箱收换季与飘窗杂物，下铺留着应急睡人；东墙撤小桌换 1.4m 封闭衣柜！' }
         },
         living: {
           before: { tag: '东墙客厅', tone: 'warn', text: '鞋柜与木沙发之间塞着餐椅、尿布台和桶装水；客厅露营椅卡死过道，灰色拼接垫接缝藏灰。' },
@@ -260,10 +260,10 @@
           },
           {
             id: 'bunk_closet', views: ['all', 'bunk'],
-            x: isAfter ? 3.25 : 3.55, y: isAfter ? 6.05 : 6.15, z: 1.62,
-            label: isAfter ? '2.2m 封闭总仓+沙发床' : '空置上下床+飘窗堆满', tone: isAfter ? 'ok' : 'warn',
-            desc: isAfter ? '次卧无人常住：拆上下床改 2.2m 封闭纯白大衣柜，收纳主卧衣物与全屋囤货；右侧配折叠沙发床+恢复飘窗采光！'
-                          : '西墙实木上下床无人常住却占满房间，门口停婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子。'
+            x: isAfter ? 5.55 : 3.55, y: isAfter ? 6.35 : 6.15, z: 1.65,
+            label: isAfter ? '上下铺不动·上铺白箱+东墙柜' : '上下铺+飘窗堆满堵门', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '西墙上下铺原位保留（下铺随时睡人，上铺排 3 个纯白大箱收飘窗杂物）；东墙撤多余小桌改 1.4m 封闭衣柜，留 1.27m 宽过道！'
+                          : '西墙上下铺保留；但门口停婴儿车带灰进屋，北飘窗堆满晾衣架和黑袋子挡采光。'
           },
           {
             id: 'water_bar', views: ['all', 'living', 'kitchen'],
@@ -369,9 +369,10 @@
         drawShadow(8.72, 4.15, 9.52, 6.45); // Wooden sofa (KEPT!)
         drawShadow(5.08, 2.42, 6.18, 3.55); // Dining table (0cm to fridge!)
         drawShadow(5.08, 1.68, 5.78, 2.38); // Fridge
+        drawShadow(2.88, 4.95, 4.08, 6.82); // Bunk bed (KEPT IN PLACE!)
         if (m > 0.05) {
           drawShadow(9.04, 2.68, 9.52, 3.88, m); // 1.2m Water Bar
-          drawShadow(2.88, 4.92, 3.50, 7.12, m); // 2.2m Bunk Room Closed Wardrobe
+          drawShadow(5.38, 5.72, 5.92, 7.18, m); // 1.4m East-wall Closed Wardrobe in Bunk Room
           drawShadow(-0.10, 4.05, 1.92, 6.45, m); // Rotated Master Bed
         }
 
@@ -513,23 +514,25 @@
           addCyl(2,6.38,5.78,0.03,0.34,0.24,'#e0c097',{alpha:m,stroke:'#12a568'}); // Low back-support pouf
         }
 
-        // === BUNK ROOM -> 2.2m CLOSED WARDROBE + FOLDING SOFA BED (BIG MOVE 2!) ===
-        // BEFORE: Bunk bed running NORTH-SOUTH along WEST wall (EXACT to 00:35-00:41!)
+        // === BUNK ROOM: BUNK BED KEPT IN PLACE! Upper Bunk White Bins + 1.4m East-wall Closed Wardrobe ===
+        // Wooden Bunk Bed stays fixed on West wall in BOTH Before & After!
+        addBox(2,2.88,4.95,0,4.08,6.82,0.42,'#c88b4b'); // Lower bunk (always kept!)
+        addBox(2,2.88,4.95,1.05,4.08,6.82,1.28,'#c88b4b'); // Upper bunk (always kept!)
+        addBox(2,2.94,5.02,0.42,4.02,6.75,0.54,'#e5e7eb'); // Clean lower mattress
         if (inv>0.02) {
-          addBox(2,2.88,4.95,0,4.08,6.82,0.42,'#c88b4b',{alpha:inv}); // Lower bunk (N-S along West wall!)
-          addBox(2,2.88,4.95,1.05,4.08,6.82,1.28,'#c88b4b',{alpha:inv}); // Upper bunk
-          addBox(2,2.94,5.02,0.42,4.02,6.75,0.54,'#e5e7eb',{alpha:inv}); // Mattress
           addBox(2,4.85,6.62,0,5.88,7.22,0.72,'#b97f45',{alpha:inv}); // Old NE wooden desk
           addBox(2,5.05,6.15,0,5.48,6.56,0.46,'#a56d37',{alpha:inv}); // Chair
           addBox(2,3.60,6.78,0.42,4.82,7.25,1.18,'#374151',{alpha:inv}); // Bay window pile (drying rack & black bags)
         }
-        // AFTER: 2.2m Full-height Closed White Storage Wardrobe on West wall + Folding Guest Sofa-Bed + Clean Sunlit Bay Window!
         if (m>0.05) {
-          addBox(2,2.88,4.92,0,3.48,7.12,1.52,'#f4f5f7',{alpha:m,stroke:'#12a568',lw:1.1}); // 2.2m Closed Wardrobe!
-          addBox(2,3.55,6.78,0,5.25,7.25,0.45,'#eae5dc',{alpha:m}); // Clean sunlit bay window!
-          // Compact 1.2m Folding Guest Sofa-Bed on East wall (normally a cozy sofa, unfolds for occasional guests!)
-          addBox(2,5.10,5.55,0,5.88,6.75,0.40,'#94a3b8',{alpha:m,stroke:'#12a568'});
-          addBox(2,5.66,5.55,0.40,5.88,6.75,0.82,'#7c8ea3',{alpha:m});
+          // 3 neat white lidded storage bins aligned on upper bunk!
+          addBox(3,2.98,5.04,1.28,3.96,5.56,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'});
+          addBox(3,2.98,5.64,1.28,3.96,6.16,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'});
+          addBox(3,2.98,6.24,1.28,3.96,6.74,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'});
+          // Clean sunlit bay window sill!
+          addBox(2,4.15,6.78,0,5.32,7.25,0.45,'#eae5dc',{alpha:m});
+          // 1.45m Full-height Closed White Wardrobe on East wall (replacing unused small desk, 1.27m walkway to bunk bed!)
+          addBox(2,5.38,5.72,0,5.92,7.18,1.52,'#f4f5f7',{alpha:m,stroke:'#12a568',lw:1.1});
         }
         // Stroller: Bunk doorway -> folded slim at Entry corner!
         const stX = lerp(5.38,9.30,m), stY = lerp(5.28,0.56,m), stW = lerp(0.32,0.18,m), stD = lerp(0.34,0.22,m);
@@ -610,7 +613,7 @@
             arc(8.78,3.05,0.55,6.42,3.18,0.55,pal.accent); // High chair -> Dining East
           }
           if (viewId==='all'||viewId==='master'||viewId==='bunk') {
-            arc(0.10,5.40,1.05,3.18,6.00,1.15,pal.accent); // Master open clothes -> Bunk room 2.2m closed wardrobe!
+            arc(0.10,5.40,1.05,5.62,6.40,1.15,pal.accent); // Master open clothes -> Bunk East-wall closed wardrobe!
           }
         }
 
