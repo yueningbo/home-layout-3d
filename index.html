@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>咱家 3D 布局与卫生优化方案</title>
+  <style>
+    :root {
+      --bg: #f5f5f7; --card: #ffffff; --border: rgba(0, 0, 0, 0.09);
+      --text: #1d1d1f; --muted: #6e6e73; --primary: #1d1d1f; --primary-fg: #ffffff;
+      --ok: #12a568; --ok-soft: rgba(18, 165, 104, 0.13);
+      --warn: #e5484d; --warn-soft: rgba(229, 72, 77, 0.13);
+      --accent: #2563eb; --glass-bg: rgba(255, 255, 255, 0.88);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115; --card: #181b22; --border: rgba(255, 255, 255, 0.11);
+        --text: #f3f4f6; --muted: #9ca3af; --primary: #f3f4f6; --primary-fg: #111318;
+        --ok: #34d399; --ok-soft: rgba(52, 211, 153, 0.16);
+        --warn: #f87171; --warn-soft: rgba(248, 113, 113, 0.16);
+        --accent: #60a5fa; --glass-bg: rgba(24, 27, 34, 0.86);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+    .app { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .left-ctrl { display: flex; align-items: center; gap: 6px; }
+    .seg { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 7px; cursor: pointer; transition: all 0.15s; }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
+    .pill-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .pill-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .views { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .views::-webkit-scrollbar { display: none; }
+    .view-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px; white-space: nowrap; cursor: pointer; }
+    .view-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .viewport { position: relative; width: 100%; height: clamp(350px, 55vh, 540px); background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 14px rgba(0,0,0,0.04); }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .hud-legend { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--glass-bg); border: 1px solid var(--border); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: none; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .hud-cam { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; }
+    .hud-btn { height: 30px; min-width: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--glass-bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: inline-flex; align-items: center; justify-content: center; }
+    .hud-btn.muted { font-weight: 500; color: var(--muted); }
+    .hud-hint { position: absolute; bottom: 8px; right: 10px; padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--muted); background: var(--glass-bg); pointer-events: none; }
+    .caption { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .badge { flex-shrink: 0; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .card:hover { border-color: var(--accent); }
+    .card-h { font-size: 13px; font-weight: 650; margin: 0 0 4px 0; }
+    .card-p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+    /* WeChat-friendly export modal */
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { max-width: 780px; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-tip { font-size: 13px; font-weight: 600; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+    .modal-btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .modal-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    @media (max-width: 520px) { body { padding: 10px; } .title { font-size: 16px; } .caption { font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">咱家 3D 布局与卫生优化方案（带娃顺手版）</h1>
+      <span class="subtitle">单指拖拽 360° 旋转 · 双指缩放 · 点「存对比图」可长按转发微信</span>
+    </div>
+
+    <div class="controls">
+      <div class="left-ctrl">
+        <div class="seg">
+          <button id="btn-before">现状</button>
+          <button id="btn-after" class="active">优化后</button>
+        </div>
+        <button id="btn-path" class="pill-btn active">动线</button>
+      </div>
+      <div class="views">
+        <button data-view="all" class="view-btn active">全屋</button>
+        <button data-view="kitchen" class="view-btn">餐厨</button>
+        <button data-view="living" class="view-btn">玄关客厅</button>
+        <button data-view="master" class="view-btn">主卧安全</button>
+        <button data-view="rooms" class="view-btn">次卧/卫/书</button>
+      </div>
+    </div>
+
+    <div id="canvas-wrap" class="viewport">
+      <canvas id="scene"></canvas>
+      <div class="hud-legend">
+        <span id="legend-dot" class="legend-dot"></span>
+        <span id="legend-text"></span>
+      </div>
+      <div class="hud-cam">
+        <button id="zoom-in" class="hud-btn">+</button>
+        <button id="zoom-out" class="hud-btn">−</button>
+        <button id="reset-cam" class="hud-btn muted">重置</button>
+        <button id="btn-export" class="hud-btn">存对比图</button>
+      </div>
+      <div class="hud-hint">拖拽旋转 · 点击标签看详情</div>
+    </div>
+
+    <div class="caption">
+      <span id="caption-badge" class="badge"></span>
+      <span id="caption-text"></span>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card" data-jump="master">
+        <div class="card-h">⚠️ 最优先：主卧窗边 + 半夜顺手</div>
+        <p class="card-p">窗边加安全限位；床头留 1 个母婴提篮 + 脚边带盖垃圾桶；折走闲置灰网床。</p>
+      </div>
+      <div class="card" data-jump="kitchen">
+        <div class="card-h">💧 矮下置茶水架（不用抬水）</div>
+        <p class="card-p">冰箱旁矮架底层滑入水桶、上层抽水烧水，餐桌腾空；冰箱侧面加磁吸架。</p>
+      </div>
+      <div class="card" data-jump="living">
+        <div class="card-h">🛋️ 婴儿车玄关折 + 护腰坐墩</div>
+        <p class="card-p">推车折立玄关不带灰进卧室；露营椅换靠墙矮坐墩；高脚餐椅归餐桌旁。</p>
+      </div>
+      <div class="card" data-jump="rooms">
+        <div class="card-h">✨ 上铺做缓冲仓 + 全屋离地</div>
+        <p class="card-p">飘窗杂物装白箱放次卧上铺；卫生间台下加防水帘、盆桶挂墙；书房理线离地。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WeChat / Mobile Friendly Image Export Preview Modal -->
+  <div id="export-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-top">
+        <span class="modal-tip">长按下方图片可保存或转发微信</span>
+        <div class="modal-actions">
+          <a id="modal-dl" class="modal-btn primary" download="咱家布局对比.png">下载原图</a>
+          <button id="modal-close" class="modal-btn">关闭</button>
+        </div>
+      </div>
+      <img id="modal-img" class="modal-img" alt="改造前后对比图" />
+    </div>
+  </div>
+
+  <script>
+    // Polyfill CanvasRenderingContext2D.roundRect for older mobile WebViews
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        const rad = Math.min(typeof r === 'number' ? r : (r[0] || 0), w / 2, h / 2);
+        this.moveTo(x + rad, y);
+        this.arcTo(x + w, y, x + w, y + h, rad);
+        this.arcTo(x + w, y + h, x, y + h, rad);
+        this.arcTo(x, y + h, x, y, rad);
+        this.arcTo(x, y, x + w, y, rad);
+        this.closePath();
+        return this;
+      };
+    }
+
+    (() => {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('canvas-wrap');
+
+      let mode = 'after', currentView = 'all', showPaths = true;
+      let morph = 1, targetMorph = 1, selectedPinId = null;
+
+      const PRESETS = {
+        all:     { yaw: 0.44, pitch: 0.72, zoom: 1.00, tx: 4.7, ty: 3.9, tz: 0.3 },
+        kitchen: { yaw: 0.32, pitch: 0.68, zoom: 2.15, tx: 6.3, ty: 2.1, tz: 0.45 },
+        living:  { yaw: 0.58, pitch: 0.64, zoom: 1.56, tx: 7.7, ty: 4.1, tz: 0.4 },
+        master:  { yaw: -0.52, pitch: 0.66, zoom: 1.95, tx: 1.2, ty: 5.5, tz: 0.45 },
+        rooms:   { yaw: -0.25, pitch: 0.74, zoom: 1.52, tx: 3.3, ty: 4.3, tz: 0.4 }
+      };
+      let cam = { ...PRESETS.all }, targetCam = { ...PRESETS.all };
+
+      const VIEW_CAPTIONS = {
+        all: {
+          before: { tag: '现状堵点', tone: 'warn', text: '3处散水 + 露营椅/婴儿车/多余婴儿床卡死动线；全屋拖地死角多 + 主卧窗边隐患。' },
+          after:  { tag: '日常顺手版', tone: 'ok', text: '水放矮下置茶水架（不用抬高、重心稳）、婴儿车折放玄关、餐桌腾空、全屋动线一拖到底。' }
+        },
+        kitchen: {
+          before: { tag: '餐厨现状', tone: 'warn', text: '厨房净地仅 1×1.4m 塞不下水桶；烧水壶占满餐桌，地上砂锅挡脚，垃圾桶挡消毒柜。' },
+          after:  { tag: '餐厨正解', tone: 'ok',   text: '冰箱旁矮双层下置茶水架（水放底层滑入+上层抽水烧水），解放餐桌；冰箱侧面加磁吸架，砂锅入柜。' }
+        },
+        living: {
+          before: { tag: '玄关客厅', tone: 'warn', text: '玄关落袋子与扫把；餐椅占通道、露营椅卡客厅中间，灰色拼接垫缝隙藏灰。' },
+          after:  { tag: '玄关客厅', tone: 'ok',   text: '婴儿车 3 秒折叠立玄关（不脏卧室地板）；露营椅换靠墙矮坐墩（陪娃护腰不挡路）；餐椅归餐桌。' }
+        },
+        master: {
+          before: { tag: '安全警报', tone: 'danger', text: '大床紧贴窗户宝宝易爬！多出灰网床堵通道，床头杂物混着发夹剪刀，尿不湿放床上。' },
+          after:  { tag: '主卧升级', tone: 'ok',   text: '窗边装安全限位/防护栏；床头留 1 个母婴提篮 + 脚边带盖垃圾桶（半夜随手扔）；折走闲置床。' }
+        },
+        rooms: {
+          before: { tag: '三区现状', tone: 'warn', text: '次卧门口停推车带灰进屋、飘窗堆满挡光；书房插排电线裸露；卫生间盆桶落地且台下发潮。' },
+          after:  { tag: '三区清爽', tone: 'ok',   text: '飘窗杂物装纯白带盖箱上移次卧上铺，恢复采光；书房理线槽藏桌底；卫生间盆桶上墙+台下加遮帘。' }
+        }
+      };
+
+      const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+      function getPalette(forceLight = false) {
+        const light = forceLight || !darkMq.matches;
+        return light ? {
+          bgTop: '#f5f6f8', bgBot: '#eceef2', tileFloor: '#f4f1ea', tileLine: 'rgba(130,122,108,0.16)',
+          kitchenFloor: '#f2ece1', bathFloor: '#e5ecee', woodFloor: '#d8b083', woodLine: 'rgba(115,75,35,0.18)',
+          balconyFloor: '#d8dde3', wallMain: '#f9f8f5', wallCut: '#e3e0d8', wallStroke: 'rgba(60,55,48,0.22)',
+          glassStroke: 'rgba(95,145,130,0.65)', shadow: 'rgba(30,34,42,0.12)', labelSub: 'rgba(51,55,64,0.65)',
+          pillBg: 'rgba(255,255,255,0.93)', pillText: '#1c1f26', warn: '#e5484d', ok: '#12a568', accent: '#2563eb'
+        } : {
+          bgTop: '#16181d', bgBot: '#101216', tileFloor: '#2b2c30', tileLine: 'rgba(255,255,255,0.07)',
+          kitchenFloor: '#2e2b27', bathFloor: '#242c30', woodFloor: '#6b5139', woodLine: 'rgba(0,0,0,0.24)',
+          balconyFloor: '#252930', wallMain: '#3c4049', wallCut: '#2d3138', wallStroke: 'rgba(255,255,255,0.14)',
+          glassStroke: 'rgba(145,220,205,0.55)', shadow: 'rgba(0,0,0,0.36)', labelSub: 'rgba(230,232,236,0.60)',
+          pillBg: 'rgba(24,27,34,0.92)', pillText: '#f3f4f6', warn: '#f87171', ok: '#34d399', accent: '#60a5fa'
+        };
+      }
+
+      function shadeHex(hex, factor) {
+        if (!hex || !hex.startsWith('#')) return hex;
+        let h = hex.slice(1); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const n = parseInt(h, 16);
+        return `rgb(${Math.min(255,Math.max(0,Math.round(((n>>16)&255)*factor)))},${Math.min(255,Math.max(0,Math.round(((n>>8)&255)*factor)))},${Math.min(255,Math.max(0,Math.round((n&255)*factor)))})`;
+      }
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      let W = 640, H = 400;
+      function computeBasis(c, w, h) {
+        const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+        const R = { x: cy, y: sy, z: 0 }, F = { x: -sy * cp, y: cy * cp, z: -sp }, U = { x: -sy * sp, y: cy * sp, z: cp }, V = { x: -F.x, y: -F.y, z: -F.z };
+        return { R, F, U, V, scale: Math.min(w / 11.8, h / 7.8) * c.zoom, cx: w * 0.5, cy: h * 0.53, tx: c.tx, ty: c.ty, tz: c.tz };
+      }
+      function projectPt(b, x, y, z) {
+        const dx = x - b.tx, dy = y - b.ty, dz = z - b.tz;
+        const rx = dx*b.R.x + dy*b.R.y + dz*b.R.z, ry = dx*b.U.x + dy*b.U.y + dz*b.U.z, depth = dx*b.F.x + dy*b.F.y + dz*b.F.z;
+        const persp = 1 / (1 + depth * 0.022);
+        return { x: b.cx + rx * b.scale * persp, y: b.cy - ry * b.scale * persp, depth, persp };
+      }
+
+      const ROOMS = [
+        { id: 'master',  name: '主卧',      x0: -0.4, y0: 3.8, x1: 2.6, y1: 7.3, type: 'wood',    lx: 1.95, ly: 5.05 },
+        { id: 'study',   name: '书房',      x0: 0.8,  y0: 1.4, x1: 3.3, y1: 3.8, type: 'wood',    lx: 2.05, ly: 3.25 },
+        { id: 'bath',    name: '卫生间',    x0: 3.3,  y0: 1.6, x1: 5.0, y1: 3.8, type: 'bath',    lx: 4.42, ly: 3.08 },
+        { id: 'bunk',    name: '次卧',      x0: 2.6,  y0: 4.9, x1: 6.0, y1: 7.3, type: 'wood',    lx: 5.18, ly: 5.75 },
+        { id: 'hall',    name: '过道',      x0: 2.6,  y0: 3.8, x1: 6.0, y1: 4.9, type: 'tile',    lx: 4.10, ly: 4.35 },
+        { id: 'dining',  name: '餐厅',      x0: 5.0,  y0: 2.2, x1: 7.8, y1: 3.8, type: 'tile',    lx: 7.12, ly: 3.28 },
+        { id: 'fridgeN', name: '',          x0: 5.0,  y0: 1.6, x1: 5.9, y1: 2.2, type: 'tile' },
+        { id: 'kitchen', name: '厨房 ~3㎡', x0: 5.9,  y0: 0.0, x1: 7.8, y1: 2.2, type: 'kitchen', lx: 7.18, ly: 1.45 },
+        { id: 'entry',   name: '玄关',      x0: 7.8,  y0: 0.0, x1: 9.6, y1: 3.8, type: 'tile',    lx: 8.38, ly: 1.55 },
+        { id: 'living',  name: '客厅',      x0: 6.0,  y0: 3.8, x1: 9.6, y1: 6.8, type: 'tile',    lx: 7.25, ly: 5.65 },
+        { id: 'balcony', name: '阳台',      x0: 6.0,  y0: 6.8, x1: 9.6, y1: 7.9, type: 'balcony', lx: 7.55, ly: 7.35 }
+      ];
+
+      function getHotspotsFor(isAfter, viewId) {
+        return [
+          {
+            id: 'water', views: ['all', 'kitchen'], x: 5.26, y: 2.55, z: 1.32,
+            label: isAfter ? '矮下置茶水架' : '水桶散放3处', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '水桶放底层免抬高、重心低防宝宝拉倒；台面放抽水器与烧水壶，餐桌彻底清空！'
+                          : '水桶散在玄关/餐椅/书房门；厨房净地仅 1×1.4m 放不下。'
+          },
+          {
+            id: 'kitchen_in', views: ['kitchen'], x: 6.95, y: 0.95, z: 1.15,
+            label: isAfter ? '台面空+冰箱磁吸' : '地上砂锅+外卖盒', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '冰箱侧面加磁吸架挂厨房纸，砂锅进地柜分层架，垃圾桶移水槽下，空出切菜区。'
+                          : '厨房地上砂锅和袋子挡脚，外卖盒堆台面，垃圾桶挡开消毒柜。'
+          },
+          {
+            id: 'stroller', views: ['all', 'living'],
+            x: isAfter ? 9.30 : 5.36, y: isAfter ? 0.56 : 5.36, z: 1.12,
+            label: isAfter ? '推车玄关3秒折' : '推车带灰进卧室', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '婴儿车折叠立在玄关进门侧，室外灰尘不进木地板卧室，也不堵次卧门。'
+                          : '婴儿车停在次卧门口既堵门，车轮又把室外灰带到卧室木地板。'
+          },
+          {
+            id: 'pouf', views: ['living'],
+            x: isAfter ? 6.38 : 7.00, y: isAfter ? 5.78 : 4.10, z: 0.95,
+            label: isAfter ? '护腰矮坐墩' : '露营椅挡通道', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '露营椅换成靠墙矮软坐墩，陪娃不腰疼、一脚推回墙角不挡扫拖。'
+                          : '陪娃坐地上腰疼才放露营椅，但摆在客厅中间卡死了过道。'
+          },
+          {
+            id: 'window_safe', views: ['all', 'master'], x: -0.25, y: 5.9, z: 1.45,
+            label: isAfter ? '窗边已加防护' : '⚠️ 窗边安全隐患', tone: isAfter ? 'ok' : 'danger',
+            desc: isAfter ? '窗边装安全限位/防护栏；床头留 1 个母婴提篮 + 脚边带盖小垃圾桶，半夜换尿布超顺手。'
+                          : '大床紧贴窗户宝宝正扒窗边，最优先加装窗户安全限位/防护！'
+          },
+          {
+            id: 'bunk_top', views: ['rooms'], x: 3.70, y: 5.60, z: 1.78,
+            label: isAfter ? '上铺白箱收杂物' : '飘窗堆满挡光', tone: isAfter ? 'ok' : 'warn',
+            desc: isAfter ? '飘窗杂物装纯白带盖箱挪到闲置上铺，房间恢复采光；卫生间台下加防水帘。'
+                          : '次卧飘窗堆满晾衣架和袋子挡采光，书房电线裸露，卫生间盆桶落地。'
+          }
+        ].filter(p => p.views.includes(viewId));
+      }
+
+      function renderSceneTo(g, w, h, cState, mVal, pal, viewId, drawInteractivePins) {
+        const basis = computeBasis(cState, w, h);
+        const P = (x, y, z) => projectPt(basis, x, y, z);
+        const { V } = basis;
+        const m = mVal, inv = 1 - m;
+
+        const poly = (pts, fill, stroke, lw = 0.75) => {
+          g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+          g.closePath();
+          if (fill) { g.fillStyle = fill; g.fill(); }
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+        };
+        const drawBoxRaw = (x0, y0, z0, x1, y1, z1, color, opts = {}) => {
+          const alpha = opts.alpha ?? 1; if (alpha <= 0.02) return;
+          const st = opts.stroke ?? 'rgba(0,0,0,0.16)';
+          const p = [P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0),P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
+          g.save(); if (alpha < 1) g.globalAlpha = alpha;
+          if (V.x >= 0) poly([p[1],p[2],p[6],p[5]], opts.sideXColor ?? shadeHex(color, 0.86), st, opts.lw ?? 0.7);
+          else          poly([p[0],p[3],p[7],p[4]], opts.sideXColor ?? shadeHex(color, 0.86), st, opts.lw ?? 0.7);
+          if (V.y >= 0) poly([p[2],p[3],p[7],p[6]], opts.sideYColor ?? shadeHex(color, 0.94), st, opts.lw ?? 0.7);
+          else          poly([p[0],p[1],p[5],p[4]], opts.sideYColor ?? shadeHex(color, 0.94), st, opts.lw ?? 0.7);
+          if (V.z >= 0) poly([p[4],p[5],p[6],p[7]], opts.topColor ?? shadeHex(color, 1.07), st, opts.lw ?? 0.7);
+          g.restore();
+        };
+        const drawCylRaw = (cx, cy, z0, z1, r, color, opts = {}) => {
+          const alpha = opts.alpha ?? 1; if (alpha <= 0.02) return;
+          const segs = 12, bot = [], top = [];
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            bot.push(P(cx + Math.cos(a)*r, cy + Math.sin(a)*r, z0));
+            top.push(P(cx + Math.cos(a)*r, cy + Math.sin(a)*r, z1));
+          }
+          g.save(); if (alpha < 1) g.globalAlpha = alpha;
+          const faces = [];
+          for (let i = 0; i < segs; i++) { const j = (i+1)%segs; faces.push({ i, j, d: (bot[i].depth + bot[j].depth)*0.5 }); }
+          faces.sort((a, b) => b.d - a.d);
+          for (const f of faces) poly([bot[f.i], bot[f.j], top[f.j], top[f.i]], shadeHex(color, 0.80 + 0.22*(1-(f.i%6)/6)), null);
+          poly(top, shadeHex(color, 1.12), opts.stroke ?? 'rgba(0,0,0,0.18)', 0.7);
+          g.restore();
+        };
+        const drawShadow = (x0, y0, x1, y1, alpha = 1) => {
+          if (alpha <= 0.02) return; const pad = 0.06;
+          g.save(); g.globalAlpha = alpha;
+          poly([P(x0-pad,y0-pad,0.008),P(x1+pad,y0-pad,0.008),P(x1+pad,y1+pad,0.008),P(x0-pad,y1+pad,0.008)], pal.shadow, null);
+          g.restore();
+        };
+
+        const grad = g.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, pal.bgTop); grad.addColorStop(1, pal.bgBot);
+        g.fillStyle = grad; g.fillRect(0, 0, w, h);
+
+        for (const r of ROOMS) {
+          const fill = r.type === 'wood' ? pal.woodFloor : r.type === 'kitchen' ? pal.kitchenFloor : r.type === 'bath' ? pal.bathFloor : r.type === 'balcony' ? pal.balconyFloor : pal.tileFloor;
+          drawBoxRaw(r.x0, r.y0, -0.14, r.x1, r.y1, 0, fill, { topColor: fill, sideXColor: shadeHex(fill, 0.72), sideYColor: shadeHex(fill, 0.78), stroke: 'rgba(0,0,0,0.08)', lw: 0.5 });
+          g.save(); g.strokeStyle = r.type === 'wood' ? pal.woodLine : pal.tileLine; g.lineWidth = 0.6;
+          if (r.type === 'wood') {
+            for (let x = r.x0 + 0.35; x < r.x1; x += 0.35) { const a = P(x, r.y0, 0.004), b = P(x, r.y1, 0.004); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+          } else {
+            for (let x = Math.ceil(r.x0/0.6)*0.6; x < r.x1; x += 0.6) { const a = P(x, r.y0, 0.004), b = P(x, r.y1, 0.004); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+            for (let y = Math.ceil(r.y0/0.6)*0.6; y < r.y1; y += 0.6) { const a = P(r.x0, y, 0.004), b = P(r.x1, y, 0.004); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+          }
+          g.restore();
+        }
+        drawBoxRaw(6.2, 4.7, 0.0, 8.0, 6.55, 0.03, '#ede4cf', { stroke: 'rgba(120,100,70,0.22)' });
+        if (inv > 0.02) drawBoxRaw(8.02, 4.7, 0.0, 8.62, 6.55, 0.03, '#9ba3ad', { alpha: inv, stroke: 'rgba(60,70,80,0.3)' });
+        drawBoxRaw(4.15, 3.9, 0.0, 4.75, 4.35, 0.02, m > 0.5 ? '#c6d6d2' : '#e8a8be', { stroke: 'rgba(0,0,0,0.1)' });
+        drawBoxRaw(6.4, 2.25, 0.0, 7.2, 2.65, 0.02, '#e5c1cd', { stroke: 'rgba(0,0,0,0.1)' });
+        drawShadow(8.72, 4.25, 9.52, 6.45); drawShadow(5.14, 2.82, 6.26, 3.68); drawShadow(5.08, 1.68, 5.78, 2.34);
+        drawShadow(-0.30, 5.12, 1.72, 7.12); drawShadow(2.75, 5.05, 4.65, 6.15);
+        if (m > 0.05) drawShadow(5.08, 2.36, 5.48, 2.74, m);
+
+        if (showPaths) {
+          g.save();
+          g.strokeStyle = m > 0.5 ? pal.ok : pal.warn; g.globalAlpha = 0.52; g.lineWidth = 3.2;
+          g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash(m > 0.5 ? [7, 5] : [4, 6]);
+          const drawLine = (arr) => { g.beginPath(); arr.forEach((pt, idx) => { const p = P(pt[0], pt[1], 0.03); if (idx===0) g.moveTo(p.x,p.y); else g.lineTo(p.x,p.y); }); g.stroke(); };
+          drawLine([[8.45,0.3],[8.35,3.95],[6.2,4.35],[2.45,4.35],[1.95,4.95]]);
+          drawLine([[8.35,3.95],[8.30,6.65]]); drawLine([[5.35,4.35],[5.35,5.55]]);
+          g.setLineDash([]);
+          if (inv > 0.25) {
+            g.globalAlpha = inv * 0.85; g.font = '700 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            for (const [bx, by] of [[8.45,2.05],[7.0,4.15],[5.35,5.25],[1.75,4.35]]) {
+              const p = P(bx, by, 0.05);
+              g.fillStyle = pal.warn; g.beginPath(); g.arc(p.x, p.y, 7.5, 0, Math.PI*2); g.fill();
+              g.fillStyle = '#fff'; g.fillText('×', p.x, p.y + 0.5);
+            }
+          }
+          g.restore();
+        }
+
+        g.save(); g.font = '600 12px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pal.labelSub;
+        for (const r of ROOMS) { if (!r.name) continue; const p = P(r.lx ?? (r.x0+r.x1)*0.5, r.ly ?? (r.y0+r.y1)*0.5, 0.04); g.fillText(r.name, p.x, p.y); }
+        g.restore();
+
+        const items = [];
+        const addBox = (layer, x0, y0, z0, x1, y1, z1, color, opts = {}) => { if ((opts.alpha ?? 1) <= 0.02) return; items.push({ kind:'box', layer, d: P((x0+x1)*0.5,(y0+y1)*0.5,(z0+z1)*0.5).depth, x0,y0,z0,x1,y1,z1,color,opts }); };
+        const addCyl = (layer, cx, cy, z0, z1, r, color, opts = {}) => { if ((opts.alpha ?? 1) <= 0.02) return; items.push({ kind:'cyl', layer, d: P(cx,cy,(z0+z1)*0.5).depth, cx,cy,z0,z1,r,color,opts }); };
+        const addWall = (x0, y0, x1, y1, nx, ny, opts = {}) => {
+          const isInt = (nx===0 && ny===0), isFront = !isInt && (nx*V.x + ny*V.y) > 0.08;
+          const hh = opts.alwaysHeight ?? (isFront ? (opts.cutH ?? 0.24) : (opts.fullH ?? 1.55));
+          const layer = isInt ? 2 : (isFront ? 4 : 1), color = opts.color ?? (isFront ? pal.wallCut : pal.wallMain);
+          const dx = x1-x0, dy = y1-y0, steps = Math.max(1, Math.ceil(Math.hypot(dx,dy) / (isInt ? 0.65 : 1.5)));
+          for (let i = 0; i < steps; i++) {
+            const sx0 = x0+dx*i/steps, sy0 = y0+dy*i/steps, sx1 = x0+dx*(i+1)/steps, sy1 = y0+dy*(i+1)/steps, t = opts.thick ?? 0.12;
+            addBox(layer, Math.min(sx0,sx1)-(Math.abs(dy)>Math.abs(dx)?t/2:0), Math.min(sy0,sy1)-(Math.abs(dx)>=Math.abs(dy)?t/2:0), 0, Math.max(sx0,sx1)+(Math.abs(dy)>Math.abs(dx)?t/2:0), Math.max(sy0,sy1)+(Math.abs(dx)>=Math.abs(dy)?t/2:0), hh, color, { stroke: pal.wallStroke, alpha: opts.alpha ?? 1 });
+          }
+        };
+
+        addWall(-0.4,7.3,6.0,7.3,0,1); addWall(6.0,7.9,9.6,7.9,0,1,{fullH:0.95,cutH:0.24});
+        addWall(9.6,0.0,9.6,7.9,1,0); addWall(5.9,0.0,8.1,0.0,0,-1); addWall(9.1,0.0,9.6,0.0,0,-1);
+        addWall(0.8,1.4,3.3,1.4,0,-1); addWall(3.3,1.6,5.9,1.6,0,-1);
+        addWall(-0.4,3.8,-0.4,7.3,-1,0); addWall(-0.4,3.8,0.8,3.8,0,-1); addWall(0.8,1.4,0.8,3.8,-1,0);
+        const intH = 1.05;
+        addWall(6.0,4.9,6.0,6.8,0,0,{alwaysHeight:intH}); addWall(2.6,4.9,2.6,7.3,0,0,{alwaysHeight:intH});
+        addWall(2.6,4.9,4.9,4.9,0,0,{alwaysHeight:intH}); addWall(3.3,1.6,3.3,3.8,0,0,{alwaysHeight:intH});
+        addWall(5.0,1.6,5.0,3.8,0,0,{alwaysHeight:intH}); addWall(5.9,0.0,5.9,2.2,0,0,{alwaysHeight:intH});
+        addWall(0.8,3.8,2.5,3.8,0,0,{alwaysHeight:intH}); addWall(3.3,3.8,4.0,3.8,0,0,{alwaysHeight:intH});
+        for (let gy = 0.05; gy < 2.15; gy += 0.72) addBox(2,7.75,gy,0,7.85,Math.min(2.2,gy+0.72),1.48,'#a8ccc0',{topColor:'#c3dfd5',sideXColor:'#9bc0b4',sideYColor:'#a8ccc0',alpha:0.40,stroke:pal.glassStroke,lw:0.9});
+        addBox(4,5.95,2.17,0,6.82,2.23,1.42,'#7c4a2d',{alpha:0.35,stroke:'#7c4a2d'});
+        addBox(4,6.05,6.77,0,7.55,6.83,1.48,'#2d7a5e',{alpha:0.25,stroke:'#2d7a5e'});
+        addBox(4,8.2,6.77,0,9.55,6.83,1.48,'#2d7a5e',{alpha:0.25,stroke:'#2d7a5e'});
+        addBox(2,9.05,0.05,0,9.15,0.92,1.45,'#5e3222');
+        addBox(4,-0.45,5.05,0.62,-0.34,6.75,1.52,'#88c5e8',{alpha:0.36,stroke:m>0.5?'#12a568':'#e5484d',lw:1.5});
+        if (m>0.05) addBox(4,-0.32,5.02,0.52,-0.24,6.78,1.25,'#12a568',{alpha:0.68*m,stroke:'#0c7c4e',lw:1.2});
+        addBox(3,5.06,2.55,0.72,5.10,3.65,1.32,'#8d7f73');
+
+        // Kitchen
+        addBox(2,5.98,0.08,0,6.85,0.68,0.76,'#ef6c19'); addBox(2,6.86,0.08,0,7.72,0.68,0.76,'#b8bec7');
+        addBox(2,5.98,0.68,0,6.56,2.08,0.76,'#ef6c19'); addBox(2,5.96,0.06,0.76,7.74,0.70,0.82,'#ece7dc');
+        addBox(2,5.96,0.70,0.76,6.58,2.10,0.82,'#ece7dc'); addBox(3,6.08,0.16,0.82,6.62,0.58,0.85,'#9ea7b2');
+        addBox(3,6.04,1.15,0.82,6.50,1.92,0.86,'#262930'); addCyl(3,6.26,1.52,0.86,0.99,0.18,'#363a42');
+        addBox(4,6.05,0.08,1.32,7.35,0.42,1.65,'#ef6c19',{alpha:0.9}); addBox(4,5.98,1.18,1.32,6.45,1.92,1.62,'#c5cbd4',{alpha:0.88});
+        addBox(3,7.18,0.16,0.82,7.64,0.56,1.06,'#5c6068'); addBox(3,7.20,0.18,1.14,7.62,0.54,1.34,'#444850');
+        if (inv>0.02) { addBox(3,6.72,0.24,0.82,7.05,0.54,0.96,'#f59e0b',{alpha:inv}); addCyl(2,7.38,0.92,0,0.22,0.15,'#d6cfc2',{alpha:inv}); addBox(2,7.42,1.25,0,7.70,1.62,0.34,'#b91c1c',{alpha:inv}); }
+        const binX = lerp(7.24,6.42,m); addBox(3,binX-0.12,0.68,0.36,binX+0.12,0.88,0.64,m>0.5?'#12a568':'#7a808a');
+        if (m>0.15) addBox(3,6.66,0.16,0.822,7.14,0.64,0.84,'#12a568',{alpha:0.45*m,stroke:'#12a568'});
+
+        // Dining, Fridge & Low 2-Tier Water Tea Cart
+        addBox(2,5.08,1.68,0,5.78,2.34,1.62,'#6c737d');
+        if (m>0.05) addBox(3,5.78,1.82,0.95,5.86,2.24,1.36,'#12a568',{alpha:m});
+        addBox(2,5.14,2.82,0.68,6.26,3.68,0.74,'#d96b6b');
+        addBox(2,5.18,2.86,0,5.26,2.94,0.68,'#9a6838'); addBox(2,6.14,2.86,0,6.22,2.94,0.68,'#9a6838');
+        addBox(2,5.18,3.56,0,5.26,3.64,0.68,'#9a6838'); addBox(2,6.14,3.56,0,6.22,3.64,0.68,'#9a6838');
+        addBox(2,5.60,2.40,0,6.00,2.74,0.44,'#a66f3a'); addBox(2,5.60,2.40,0.44,6.00,2.46,0.84,'#a66f3a');
+        addBox(2,6.32,3.24,0,6.70,3.66,0.44,'#a66f3a'); addBox(2,6.64,3.24,0.44,6.70,3.66,0.84,'#a66f3a');
+        const kX = lerp(5.40,5.26,m), kY = lerp(3.18,2.52,m), kZ = lerp(0.74,0.72,m);
+        addCyl(3,kX,kY,kZ,kZ+0.22,0.09,'#f3efe6'); addBox(3,5.24,3.16,0.74,5.42,3.34,0.84,'#7cb4e8');
+        if (inv>0.02) addBox(3,5.66,2.92,0.74,6.18,3.52,0.88,'#e09f3e',{alpha:inv});
+
+        if (m>0.05) {
+          addBox(2,5.08,2.36,0,5.48,2.74,0.05,'#12a568',{alpha:m}); addBox(2,5.08,2.36,0.68,5.48,2.74,0.72,'#e8dcc8',{alpha:m,stroke:'#12a568'});
+          addBox(2,5.08,2.36,0,5.12,2.40,0.68,'#0d7a4c',{alpha:m}); addBox(2,5.44,2.36,0,5.48,2.40,0.68,'#0d7a4c',{alpha:m});
+          addBox(2,5.08,2.70,0,5.12,2.74,0.68,'#0d7a4c',{alpha:m}); addBox(2,5.44,2.70,0,5.48,2.74,0.68,'#0d7a4c',{alpha:m});
+          addBox(3,5.34,2.58,0.72,5.42,2.66,0.92,'#12a568',{alpha:m});
+        }
+        const addJug = (layer, jx, jy, jz, cap = '#12a568') => { addCyl(layer,jx,jy,jz,jz+0.32,0.125,'#67b7e1'); addCyl(layer,jx,jy,jz+0.11,jz+0.19,0.128,'#eef6fb'); addCyl(layer,jx,jy,jz+0.32,jz+0.37,0.04,cap); };
+        addJug(2,lerp(8.55,5.26,m),lerp(2.05,2.55,m),lerp(0,0.05,m),'#12a568');
+        addJug(3,lerp(5.78,9.18,m),lerp(2.58,7.52,m),lerp(0.44,0,m),'#2563eb');
+        addJug(2,lerp(2.85,8.88,m),lerp(3.45,7.52,m),0,'#12a568');
+        addJug(2,lerp(2.52,9.18,m),lerp(3.42,7.18,m),0,'#12a568');
+
+        // Entry & Living
+        addBox(2,9.05,0.98,0,9.52,1.55,0.72,'#e6e8ec'); addBox(2,9.02,1.58,0,9.52,2.75,0.86,'#7b828c');
+        addBox(4,9.14,1.58,1.25,9.52,2.75,1.62,'#7b828c',{alpha:0.88});
+        if (inv>0.02) { addBox(2,8.65,0.85,0,8.98,1.25,0.35,'#e85d24',{alpha:inv}); addBox(2,8.68,0.40,0,8.95,0.72,0.25,'#e5e7eb',{alpha:inv}); addBox(2,8.70,1.35,0,8.96,1.58,0.82,'#c08497',{alpha:inv}); }
+        addBox(2,8.72,4.25,0,9.52,6.45,0.42,'#c4905c'); addBox(2,8.76,4.30,0.42,9.38,6.40,0.52,'#ebe5d9'); addBox(2,9.32,4.25,0.42,9.52,6.45,0.92,'#b6846c');
+        const hcX = lerp(8.75,6.52,m), hcY = lerp(3.35,2.98,m);
+        addBox(2,hcX-0.20,hcY-0.20,0,hcX+0.20,hcY+0.20,0.85,'#f0ece1',{stroke:m>0.5?'#12a568':'rgba(0,0,0,0.2)'});
+        if (inv>0.02) { addBox(2,8.65,3.72,0,9.42,4.18,0.88,'#eef0f4',{alpha:inv}); addBox(2,6.65,3.75,0,7.38,4.45,0.78,'#4f6346',{alpha:inv}); addBox(3,6.55,5.20,0.03,7.55,6.10,0.18,'#f4b942',{alpha:inv}); addBox(2,6.08,4.88,0,6.55,5.38,0.52,'#d8c3a5',{alpha:inv}); }
+        if (m>0.05) { addBox(2,6.12,4.88,0,6.58,5.38,0.40,'#12a568',{alpha:m}); addCyl(2,6.38,5.78,0.03,0.34,0.24,'#e0c097',{alpha:m,stroke:'#12a568'}); }
+
+        // Bunk Room & Entry Folded Stroller
+        addBox(2,2.75,5.05,0,4.65,6.15,0.42,'#c88b4b'); addBox(2,2.75,5.05,1.05,4.65,6.15,1.28,'#c88b4b');
+        addBox(2,2.82,5.10,0.42,4.58,6.08,0.54,'#e5e7eb'); addBox(2,4.98,6.55,0,5.88,7.18,0.72,'#b97f45'); addBox(2,5.18,6.08,0,5.62,6.50,0.46,'#a56d37');
+        const stX = lerp(5.36,9.30,m), stY = lerp(5.36,0.56,m), stW = lerp(0.32,0.18,m), stD = lerp(0.34,0.22,m);
+        addBox(2,stX-stW,stY-stD,0,stX+stW,stY+stD,0.82,'#4b5563',{stroke:m>0.5?'#12a568':'rgba(0,0,0,0.2)'});
+        if (inv>0.02) addBox(2,3.05,6.68,0.42,4.85,7.22,1.15,'#374151',{alpha:inv});
+        else { addBox(2,3.05,6.72,0,4.85,7.22,0.45,'#e8e4dc',{alpha:m}); addBox(3,2.90,5.20,1.28,3.65,5.95,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'}); addBox(3,3.78,5.20,1.28,4.50,5.95,1.62,'#f8fafc',{alpha:m,stroke:'#12a568'}); }
+
+        // Bathroom
+        addBox(2,3.42,2.75,0,3.98,3.48,0.76,'#f1f3f5'); addCyl(3,3.70,3.12,0.76,0.88,0.20,'#ffffff');
+        addCyl(2,4.10,2.02,0,0.44,0.21,'#f8fafc'); addBox(4,3.95,1.66,1.10,4.38,1.88,1.58,'#ffffff');
+        if (inv>0.02) addCyl(2,4.58,2.15,0,0.32,0.16,'#d6cfc2',{alpha:inv});
+        else addBox(2,3.44,2.78,0.04,4.00,3.46,0.72,'#dbe7e3',{alpha:0.9*m,stroke:'#12a568'});
+
+        // Study
+        addBox(2,1.05,1.55,0,2.15,2.18,0.72,'#d6b485'); addBox(3,1.32,1.68,0.72,1.88,1.80,1.14,'#1f242c');
+        addBox(2,1.38,2.30,0,1.85,2.78,0.88,'#2b303a'); addBox(2,2.55,1.55,0,3.18,2.85,0.76,'#d8c5a3');
+        if (inv>0.02) { addBox(3,2.62,1.75,0.76,3.12,2.72,0.96,'#e58c8a',{alpha:inv}); addBox(2,0.92,2.55,0,1.28,3.35,0.95,'#374151',{alpha:inv}); }
+        else addBox(3,2.66,2.05,0.76,3.06,2.58,0.96,'#e5e7eb',{alpha:m});
+
+        // Master Bedroom
+        addBox(2,-0.30,5.12,0,1.72,7.12,0.44,'#c7a476'); addBox(2,-0.25,5.18,0.44,1.66,6.95,0.58,'#9dbad4');
+        addBox(2,-0.30,6.98,0.44,1.72,7.16,1.08,'#b58d59'); addBox(3,-0.22,5.12,0.52,1.68,5.18,0.96,'#f8fafc',{alpha:0.82});
+        addBox(2,1.85,6.18,0,2.48,6.95,0.72,'#f5f5f7');
+        if (inv>0.02) { addBox(3,1.92,6.26,0.72,2.42,6.88,0.88,'#e58c8a',{alpha:inv}); addBox(2,1.15,3.92,0,2.15,4.68,0.74,'#6b7280',{alpha:inv}); }
+        else { addBox(3,1.96,6.42,0.72,2.34,6.72,0.90,'#12a568',{alpha:m}); addCyl(2,2.02,5.92,0,0.36,0.13,'#12a568',{alpha:m}); }
+        addBox(2,-0.28,3.92,0,0.95,4.42,1.48,m>0.5?'#eae4d8':'#78716c',{alpha:m>0.5?0.95:0.75});
+
+        items.sort((a,b) => (a.layer - b.layer) || (b.d - a.d));
+        for (const it of items) { if (it.kind==='box') drawBoxRaw(it.x0,it.y0,it.z0,it.x1,it.y1,it.z1,it.color,it.opts); else drawCylRaw(it.cx,it.cy,it.z0,it.z1,it.r,it.color,it.opts); }
+
+        if (m>0.2) {
+          const a = (m-0.2)/0.8*0.72;
+          const arc = (x0,y0,z0,x1,y1,z1,col) => {
+            g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.7; g.setLineDash([4,4]); g.beginPath();
+            for (let i=0; i<=18; i++) { const t=i/18, p=P(lerp(x0,x1,t),lerp(y0,y1,t),lerp(z0,z1,t)+Math.sin(t*Math.PI)*0.85); if(i===0) g.moveTo(p.x,p.y); else g.lineTo(p.x,p.y); }
+            g.stroke(); g.setLineDash([]); const end=P(x1,y1,z1); g.fillStyle=col; g.beginPath(); g.arc(end.x,end.y,3,0,Math.PI*2); g.fill(); g.restore();
+          };
+          if (viewId==='all'||viewId==='kitchen') arc(8.55,2.05,0.35,5.26,2.55,0.45,pal.ok);
+          if (viewId==='all'||viewId==='living') { arc(8.75,3.35,0.55,6.52,2.98,0.55,pal.accent); arc(5.36,5.36,0.45,9.30,0.56,0.45,pal.ok); }
+        }
+
+        const pinList = [], pins = getHotspotsFor(m > 0.5, viewId), pulse = performance.now() * 0.004;
+        for (const pin of pins) {
+          const p = P(pin.x, pin.y, pin.z), base = P(pin.x, pin.y, Math.max(0.2, pin.z-0.52)), acc = pin.tone==='ok' ? pal.ok : pal.warn;
+          const isSel = drawInteractivePins && selectedPinId === pin.id;
+          g.save(); g.strokeStyle = acc; g.globalAlpha = 0.65; g.lineWidth = 1.2; g.beginPath(); g.moveTo(base.x,base.y); g.lineTo(p.x,p.y+10); g.stroke();
+          if (drawInteractivePins && (pin.tone==='danger'||isSel)) { g.beginPath(); g.arc(base.x,base.y,6+Math.sin(pulse)*3,0,Math.PI*2); g.strokeStyle=acc; g.globalAlpha=0.45; g.lineWidth=1.5; g.stroke(); }
+          g.globalAlpha = 1; g.font = '600 12px -apple-system, "PingFang SC", sans-serif';
+          const tw = g.measureText(pin.label).width, pw = tw+22, ph = 24;
+          const rx = clamp(p.x-pw/2, 8, w-pw-8), ry = clamp(p.y-ph/2, 42, h-ph-28);
+          g.fillStyle = isSel ? acc : pal.pillBg; g.strokeStyle = acc; g.lineWidth = isSel ? 1.6 : 1.1;
+          g.beginPath(); g.roundRect(rx,ry,pw,ph,12); g.fill(); g.stroke();
+          g.fillStyle = isSel ? '#fff' : acc; g.beginPath(); g.arc(rx+10,ry+ph/2,3.2,0,Math.PI*2); g.fill();
+          g.fillStyle = isSel ? '#fff' : pal.pillText; g.textAlign='left'; g.textBaseline='middle'; g.fillText(pin.label,rx+17,ry+ph/2+0.5);
+          g.restore(); pinList.push({ pin, x: rx, y: ry, w: pw, h: ph });
+        }
+        return pinList;
+      }
+
+      let renderedPins = [];
+      function render() { renderedPins = renderSceneTo(ctx, W, H, cam, morph, getPalette(false), currentView, true); }
+
+      const modal = document.getElementById('export-modal');
+      const modalImg = document.getElementById('modal-img');
+      const modalDl = document.getElementById('modal-dl');
+
+      function exportComparisonPNG() {
+        const expW = 1400, expH = 740, headerH = 68, footerH = 54, pad = 20, gap = 16;
+        const paneW = (expW - pad * 2 - gap) / 2, paneH = expH - headerH - footerH - pad;
+        const off = document.createElement('canvas'); off.width = expW; off.height = expH;
+        const g = off.getContext('2d'), pal = getPalette(true);
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, expW, expH);
+        const viewNames = { all: '全屋总览', kitchen: '餐厨区', living: '玄关与客厅', master: '主卧安全', rooms: '次卧 / 卫浴 / 书房' };
+        g.fillStyle = '#1d1d1f'; g.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+        g.fillText(`咱家 3D 布局与卫生优化对比 · ${viewNames[currentView]}`, pad, 42);
+        g.fillStyle = '#6e6e73'; g.font = '500 14px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'right';
+        g.fillText('左：现状痛点  |  右：带娃顺手优化后', expW - pad, 42); g.textAlign = 'left';
+
+        const drawPane = (ox, mVal, title, badgeCol) => {
+          const tmp = document.createElement('canvas'); tmp.width = paneW; tmp.height = paneH;
+          renderSceneTo(tmp.getContext('2d'), paneW, paneH, cam, mVal, pal, currentView, false);
+          g.save(); g.beginPath(); g.roundRect(ox, headerH, paneW, paneH, 16); g.clip(); g.drawImage(tmp, ox, headerH); g.restore();
+          g.strokeStyle = 'rgba(0,0,0,0.10)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(ox, headerH, paneW, paneH, 16); g.stroke();
+          g.fillStyle = badgeCol; g.beginPath(); g.roundRect(ox+14, headerH+14, 114, 30, 15); g.fill();
+          g.fillStyle = '#fff'; g.font = '600 14px -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(title, ox+71, headerH+29); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        };
+        drawPane(pad, 0, '改造前 · 现状', '#e5484d');
+        drawPane(pad + paneW + gap, 1, '改造后 · 优化', '#12a568');
+
+        const info = VIEW_CAPTIONS[currentView].after;
+        g.fillStyle = '#f5f5f7'; g.beginPath(); g.roundRect(pad, expH - footerH - 4, expW - pad*2, 42, 10); g.fill();
+        g.fillStyle = '#12a568'; g.font = '700 14px -apple-system, "PingFang SC", sans-serif'; g.fillText(`✓ ${info.tag}`, pad + 14, expH - 20);
+        g.fillStyle = '#1d1d1f'; g.font = '500 14px -apple-system, "PingFang SC", sans-serif'; g.fillText(info.text, pad + 118, expH - 20);
+
+        const dataUrl = off.toDataURL('image/png');
+        modalImg.src = dataUrl;
+        modalDl.href = dataUrl;
+        modalDl.download = `咱家布局对比_${viewNames[currentView]}.png`;
+        modal.classList.add('open');
+      }
+
+      document.getElementById('modal-close').onclick = () => modal.classList.remove('open');
+      modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+      let needsRedraw = true;
+      function tick() {
+        const eps = 0.0015; let dirty = false;
+        if (Math.abs(morph - targetMorph) > eps) { morph = lerp(morph, targetMorph, 0.14); dirty = true; } else morph = targetMorph;
+        for (const k of ['yaw','pitch','zoom','tx','ty','tz']) { if (Math.abs(cam[k]-targetCam[k]) > eps) { cam[k] = lerp(cam[k],targetCam[k],0.14); dirty = true; } else cam[k] = targetCam[k]; }
+        const hasPulse = (mode==='before' && (currentView==='all'||currentView==='master')) || selectedPinId !== null;
+        if (dirty || hasPulse || needsRedraw) { needsRedraw = false; render(); }
+        requestAnimationFrame(tick);
+      }
+
+      function resize() {
+        const rect = wrap.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(280, rect.width); H = Math.max(280, rect.height);
+        canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); needsRedraw = true;
+      }
+      new ResizeObserver(resize).observe(wrap); resize();
+
+      const btnBefore = document.getElementById('btn-before'), btnAfter = document.getElementById('btn-after'), btnPath = document.getElementById('btn-path');
+      const viewBtns = Array.from(document.querySelectorAll('.view-btn')), legendDot = document.getElementById('legend-dot'), legendText = document.getElementById('legend-text');
+      const captionBadge = document.getElementById('caption-badge'), captionText = document.getElementById('caption-text');
+
+      function updateUI() {
+        const isAfter = mode === 'after';
+        btnBefore.classList.toggle('active', !isAfter); btnAfter.classList.toggle('active', isAfter);
+        btnPath.classList.toggle('active', showPaths);
+        for (const b of viewBtns) b.classList.toggle('active', b.dataset.view === currentView);
+        legendDot.style.background = isAfter ? 'var(--ok)' : 'var(--warn)';
+        legendText.textContent = isAfter ? '优化后 · 绿线为畅通扫拖动线' : '现状 · 红叉为堵点与隐患';
+        const activePin = getHotspotsFor(isAfter, currentView).find(p => p.id === selectedPinId);
+        const info = activePin ? { tag: activePin.label, text: activePin.desc, tone: activePin.tone } : VIEW_CAPTIONS[currentView][mode];
+        captionBadge.textContent = info.tag;
+        captionBadge.style.background = info.tone==='ok' ? 'var(--ok-soft)' : 'var(--warn-soft)';
+        captionBadge.style.color = info.tone==='ok' ? 'var(--ok)' : 'var(--warn)';
+        captionText.textContent = info.text;
+        needsRedraw = true;
+      }
+      function jumpTo(v) { currentView = v; targetCam = { ...PRESETS[v] }; selectedPinId = null; updateUI(); }
+
+      btnBefore.onclick = () => { mode='before'; targetMorph=0; selectedPinId=null; updateUI(); };
+      btnAfter.onclick  = () => { mode='after';  targetMorph=1; selectedPinId=null; updateUI(); };
+      btnPath.onclick   = () => { showPaths=!showPaths; updateUI(); };
+      document.getElementById('btn-export').onclick = exportComparisonPNG;
+      for (const b of viewBtns) b.onclick = () => jumpTo(b.dataset.view);
+      for (const c of document.querySelectorAll('.card[data-jump]')) c.onclick = () => { jumpTo(c.dataset.jump); wrap.scrollIntoView({ behavior:'smooth', block:'center' }); };
+      document.getElementById('zoom-in').onclick = () => { targetCam.zoom = clamp(targetCam.zoom*1.22, 0.75, 2.8); };
+      document.getElementById('zoom-out').onclick = () => { targetCam.zoom = clamp(targetCam.zoom/1.22, 0.75, 2.8); };
+      document.getElementById('reset-cam').onclick = () => { targetCam = { ...PRESETS[currentView] }; selectedPinId=null; updateUI(); };
+
+      const pointers = new Map(); let moved = false, lastX = 0, lastY = 0, pinchDist = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId);
+        if (pointers.size===1) { moved=false; lastX=e.clientX; lastY=e.clientY; }
+        else if (pointers.size===2) { const pts=Array.from(pointers.values()); pinchDist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y); }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size===1) {
+          const dx=e.clientX-lastX, dy=e.clientY-lastY; if (Math.hypot(dx,dy)>4) moved=true;
+          lastX=e.clientX; lastY=e.clientY; targetCam.yaw += dx*0.009; targetCam.pitch = clamp(targetCam.pitch+dy*0.007, 0.28, 1.38);
+        } else if (pointers.size===2) {
+          moved=true; const pts=Array.from(pointers.values()), dist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+          if (pinchDist>10) targetCam.zoom = clamp(targetCam.zoom*(dist/pinchDist), 0.75, 2.8); pinchDist=dist;
+        }
+      });
+      const endPointer = (e) => {
+        const wasOne = pointers.size===1; pointers.delete(e.pointerId);
+        if (wasOne && !moved) {
+          const rect = canvas.getBoundingClientRect(), mx = e.clientX-rect.left, my = e.clientY-rect.top;
+          const hit = renderedPins.find(r => mx>=r.x && mx<=r.x+r.w && my>=r.y && my<=r.y+r.h);
+          selectedPinId = hit ? (selectedPinId===hit.pin.id ? null : hit.pin.id) : null; updateUI();
+        }
+      };
+      canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('wheel', (e) => { e.preventDefault(); targetCam.zoom = clamp(targetCam.zoom*(e.deltaY>0?0.92:1.08), 0.75, 2.8); }, { passive: false });
+
+      darkMq.addEventListener('change', () => { needsRedraw = true; });
+      updateUI(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
